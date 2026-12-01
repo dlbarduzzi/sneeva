@@ -1,0 +1,13 @@
+# deps
+node_modules/
+
+# env
+.env*
+!.env.example
+
+# logs
+*.log
+
+# misc
+.DS_Store
+.local/
