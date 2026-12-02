@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "*.mjs",
+    "*.js",
+    "packages/**/*.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "apps"
+  ]
+}

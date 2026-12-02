@@ -1,3 +1,7 @@
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-react-native>eslint: "10"
+
 packages:
   - "apps/*"
   - "packages/*"

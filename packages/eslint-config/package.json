@@ -1,0 +1,19 @@
+{
+  "name": "@sneeva/eslint-config",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared ESLint config for Sneeva apps and packages",
+  "exports": {
+    ".": "./index.js"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0"
+  },
+  "dependencies": {
+    "@antfu/eslint-config": "^10.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0"
+  }
+}
