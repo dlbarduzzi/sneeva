@@ -14,5 +14,9 @@
       "onFail": "download"
     }
   },
+  "scripts": {
+    "dev:ios": "pnpm --filter @sneeva/mobile ios",
+    "dev:mobile": "pnpm --filter @sneeva/mobile start"
+  },
   "license": "MIT"
 }
