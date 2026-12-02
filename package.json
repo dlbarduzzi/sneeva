@@ -22,7 +22,8 @@
     "lint:root": "eslint . --max-warnings=0",
     "lint:mobile": "pnpm --filter @sneeva/mobile lint",
     "lint:fix": "eslint . --fix && pnpm -r lint:fix",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm typecheck:root && pnpm -r typecheck",
+    "typecheck:root": "tsc -p tsconfig.json",
     "typecheck:mobile": "pnpm --filter @sneeva/mobile typecheck",
     "check": "pnpm typecheck && pnpm lint",
     "check:mobile": "pnpm --filter @sneeva/mobile check"
