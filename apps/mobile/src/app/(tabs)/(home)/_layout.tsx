@@ -5,7 +5,16 @@ export default function HomeLayout() {
     <Stack>
       <Stack.Screen
         name="index"
-        options={{ title: "Home", headerShown: false }}
+        options={{
+          title: "Home",
+          headerShown: false,
+          scrollEdgeEffects: {
+            top: "hidden",
+            bottom: "hidden",
+            left: "automatic",
+            right: "automatic",
+          },
+        }}
       />
     </Stack>
   )

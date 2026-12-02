@@ -5,7 +5,16 @@ export default function ProfileLayout() {
     <Stack>
       <Stack.Screen
         name="profile"
-        options={{ title: "Profile", headerShown: false }}
+        options={{
+          title: "Profile",
+          headerShown: false,
+          scrollEdgeEffects: {
+            top: "hidden",
+            bottom: "hidden",
+            left: "automatic",
+            right: "automatic",
+          },
+        }}
       />
     </Stack>
   )

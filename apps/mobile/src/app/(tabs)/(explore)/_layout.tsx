@@ -5,7 +5,16 @@ export default function ExploreLayout() {
     <Stack>
       <Stack.Screen
         name="explore"
-        options={{ title: "Explore", headerShown: false }}
+        options={{
+          title: "Explore",
+          headerShown: false,
+          scrollEdgeEffects: {
+            top: "hidden",
+            bottom: "hidden",
+            left: "automatic",
+            right: "automatic",
+          },
+        }}
       />
     </Stack>
   )

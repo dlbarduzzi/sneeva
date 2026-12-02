@@ -8,7 +8,10 @@ export default function HomeScreen() {
   return (
     <Screen title="Home">
       <View className="gap-1">
-        <Text role="heading" className="text-xl font-semibold">
+        <Text
+          role="heading"
+          className="text-xl font-semibold"
+        >
           Welcome to Sneeva
         </Text>
         <Text variant="secondary">
