@@ -41,3 +41,22 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `pnpm expo run:ios|android` locally, or `pnpm dlx eas-cli@latest build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## UI and design work
+
+Before changing any screen, component, style, or navigation:
+
+1. Load the matching skills before writing code:
+
+| Task | Skills |
+|---|---|
+| New screen or feature | `mobile-taste` |
+| Change one existing screen | `mobile-redesign-screen` |
+| Change the whole app | `mobile-redesign-app` |
+| Navigation or routes | `mobile-nav-plan`, `expo-router` |
+| Tokens, theme, shared components | `mobile-design-system`, `expo-design-system` |
+| Apple conventions (layout, type, color, controls) | the matching `hig-*` skill |
+| Native controls, sheets, pickers | `expo-ui`, `expo-native-ui` |
+| Design review or audit | `mobile-design-review` |
+
+2. Before finishing: run `pnpm check`, and run the grep checklist in `.agents/skills/_shared/references/tells.md` on the files you changed.

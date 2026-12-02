@@ -9,16 +9,16 @@ import { TextClassContext } from "@/components/ui/text"
 
 const buttonVariants = cva(
   `group flex-row items-center justify-center gap-2
-  shrink-0 rounded-lg border border-transparent shadow-none
-  transition-transform duration-100 active:translate-y-px`,
+  shrink-0 rounded-xl border border-transparent shadow-none
+  active:opacity-70`,
   {
     variants: {
       variant: {
-        default: "bg-indigo-600",
+        default: "bg-blue-600",
         outline: "bg-transparent border-neutral-300",
       },
       size: {
-        default: "h-10 px-3 py-1.5",
+        default: "min-h-11 px-4 py-3",
       },
     },
     defaultVariants: {
@@ -32,7 +32,7 @@ const buttonTextVariants = cva("font-medium", {
   variants: {
     variant: {
       default: "text-white",
-      outline: "text-neutral-900",
+      outline: "text-blue-600",
     },
     size: {
       default: "text-base",

@@ -1,0 +1,327 @@
+{
+  "version": 2,
+  "skills": {
+    "eas-app-stores": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/eas-app-stores/SKILL.md",
+      "computedHash": "1e7f6e78962fee16491dc004a32656021c972f7f3500222b0e26a115ee3e868c"
+    },
+    "eas-hosting": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/eas-hosting/SKILL.md",
+      "computedHash": "5066b216cdcd141a633ec1ceed5b2f2c29226686f5f80d510fa3f51c537d90ff"
+    },
+    "eas-observe": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/eas-observe/SKILL.md",
+      "computedHash": "8dc288db9e9f7c94a645d232886a89a7401a665fc577902242c521d733c8f504"
+    },
+    "eas-simulator": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/eas-simulator/SKILL.md",
+      "computedHash": "caa0cd46bc72c73ec8be045b6c1a0af753e7d06cd8058ab2b8d7dc4181b311bd"
+    },
+    "eas-update": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/eas-update/SKILL.md",
+      "computedHash": "e4b54b70ac607f3750f5518bed83bffee3c0d5a1195753058b84c0f42c21473a"
+    },
+    "eas-update-insights": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/eas-update-insights/SKILL.md",
+      "computedHash": "5ac8bd82f12753309f75c231e743f89ecd9e6e2e6af1b552b7d9ce5d56edc205"
+    },
+    "eas-workflows": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/eas-workflows/SKILL.md",
+      "computedHash": "ecd2bfd95f4057414cf7bae1e2a1d81757b1906e49dd6386ff0a32ab9c2892f1"
+    },
+    "expo-animation": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-animation/SKILL.md",
+      "computedHash": "b16ce0b66ffeb70479baa0095e06495a352debe12894b81ab98dbd40d93d43cd"
+    },
+    "expo-app-clip": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-app-clip/SKILL.md",
+      "computedHash": "d97a72838c74b1a02f91d48a13ea14b8db5f6f56d2fe31e5c5e060c49fca8e58"
+    },
+    "expo-brownfield": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-brownfield/SKILL.md",
+      "computedHash": "9dcb09a73dab82c9b03843632148bf468b8173358a0f8d8bd51a9d9b18e07127"
+    },
+    "expo-data-fetching": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-data-fetching/SKILL.md",
+      "computedHash": "bda9f3549d963b6c518f1c34646b55cc1ec751ed69c128356b7ecb2f371d6c94"
+    },
+    "expo-design-system": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-design-system/SKILL.md",
+      "computedHash": "254dcadd51eadecb0582b8b2ae5083cf958f55fad13bc5d97ebac1f511f770c5"
+    },
+    "expo-dev-client": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-dev-client/SKILL.md",
+      "computedHash": "e04d875eff8cbe80ff8179179eea3ed82865c9dbb9eb3172c831dcb4d94e632c"
+    },
+    "expo-dom": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-dom/SKILL.md",
+      "computedHash": "5f1a8d6723e2cf30cb080cdfccf5e828f3d2791ec2948629ac52372cd51f1f95"
+    },
+    "expo-examples": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-examples/SKILL.md",
+      "computedHash": "dfbc498b72eefb9a7baebbef4965b9cd8292f46c581b602d59012b88e92cf668"
+    },
+    "expo-mascot": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo-experiments/skills/expo-mascot/SKILL.md",
+      "computedHash": "6b50ac147a6f8ee36cb6d866b819b1b4642c1db9381aa16e05c35f66c0deb4cc"
+    },
+    "expo-migrate-module": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo-experiments/skills/expo-migrate-module/SKILL.md",
+      "computedHash": "cec2c0c413afe390933019334707403f317a9999dcf4f7bd6618e7d19505f854"
+    },
+    "expo-module": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-module/SKILL.md",
+      "computedHash": "5bb6039b1d5d6b6ba9639ad992fb18e3d837c46f287036e649ecfcf1088af916"
+    },
+    "expo-native-ui": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-native-ui/SKILL.md",
+      "computedHash": "6f2514b968534810bbabec5003d7ff9caa8553385e19fe6d6a7685ab5882e744"
+    },
+    "expo-overview": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-overview/SKILL.md",
+      "computedHash": "c30b048909a6818752ebec9de343acf716ae2ef11e85a3ca0049b1373c7fe23b"
+    },
+    "expo-project-structure": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-project-structure/SKILL.md",
+      "computedHash": "04c927facb55e9983bb26451f4fa6acbde2b97650c6566942c223be4766a308d"
+    },
+    "expo-router": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-router/SKILL.md",
+      "computedHash": "ee023d92fdf52f8ddf50c267b72e453e592249110e9ad262ed186248bc296199"
+    },
+    "expo-skill-eval": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/expo-skill-eval/SKILL.md",
+      "computedHash": "d810d3330356273e1977b434da9fd7835f0be0be83a9cc4c582e82bcb92ae4d2"
+    },
+    "expo-ui": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-ui/SKILL.md",
+      "computedHash": "7314eef4d38959d0223f70ed05df364ef67b976dc181fa223cc482af338bc3d2"
+    },
+    "expo-upgrade": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-upgrade/SKILL.md",
+      "computedHash": "ab15275f751367ffc5ce935e960f6f298e8f0666628fc10e3a50657263bb9be4"
+    },
+    "expo-web-to-native": {
+      "source": "expo/skills",
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-web-to-native/SKILL.md",
+      "computedHash": "65528c78dbfdd32470b4f7f68960fd3545e6589d381c04fab44876466dd7c9d8"
+    },
+    "hig-components-content": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-content/SKILL.md",
+      "computedHash": "95d171e4503b7e6881f91ab2adeceeec70c42990f5bacca6717906deba69178e"
+    },
+    "hig-components-controls": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-controls/SKILL.md",
+      "computedHash": "f47c44a796c51022d09abb069818d458643ae92862ccc8eb1c622ee56d7538b7"
+    },
+    "hig-components-dialogs": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-dialogs/SKILL.md",
+      "computedHash": "b7e31c21daffe24e855b83c06cb258e874198157d2f20509a4bc1f19616a756b"
+    },
+    "hig-components-layout": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-layout/SKILL.md",
+      "computedHash": "58559895424706f47808762863793d116fa1cf2abaea266077f3755f43537083"
+    },
+    "hig-components-menus": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-menus/SKILL.md",
+      "computedHash": "1b231714f90cd31f4d48e418abf1863dfa61842e14520e7a02a12a8334563d3a"
+    },
+    "hig-components-search": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-search/SKILL.md",
+      "computedHash": "ed8e3570b3e87f8845b9145851bac2c0c193672a2febf5313dff894ed7872767"
+    },
+    "hig-components-status": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-status/SKILL.md",
+      "computedHash": "20e329544b33df1bcbbffa7deea25d3cff48882836866537910d3ffde786437f"
+    },
+    "hig-components-system": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-components-system/SKILL.md",
+      "computedHash": "b3da9b9b393084a67f14a114a82b7900af0628334b294922700ea2b13ced0f75"
+    },
+    "hig-foundations": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-foundations/SKILL.md",
+      "computedHash": "3fc8e794a723268fb291d1f7f882c91613b2f187a58680e64bc8846815bd516b"
+    },
+    "hig-inputs": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-inputs/SKILL.md",
+      "computedHash": "f632e4a34470b9a4e0ff14d64852fd5cd54352b903446284f36ccd4ab0ee934e"
+    },
+    "hig-patterns": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-patterns/SKILL.md",
+      "computedHash": "1c5f9fb85782c9fac3437b3c4743829544e83a23a2f9ddb43c78fa8bc09260b0"
+    },
+    "hig-platforms": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-platforms/SKILL.md",
+      "computedHash": "3dbe9eff15e421a6bb375e0eb0befffecf4c0c336b5197237ed8e311e12a7c4e"
+    },
+    "hig-project-context": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-project-context/SKILL.md",
+      "computedHash": "5bfaa68dab1c6f0a6a5f912c7a6e1a45657097a922553cf80ac4b96d3ab1eaf2"
+    },
+    "hig-technologies": {
+      "source": "raintree-technology/hig-doctor",
+      "commit": "b304e8b8896f18498f9155961847d1debaf15139",
+      "sourceType": "github",
+      "skillPath": "skills/hig-technologies/SKILL.md",
+      "computedHash": "ffc82ed01e20d39ff6bb590c94bc47752d66f5e574bbc9f8afed32b02c9c5537"
+    },
+    "mobile-design-review": {
+      "source": "draftbit/mobile-taste-skill",
+      "commit": "eb58d9896d446b574ba4b0fb83e3587e8708a9e1",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-design-review/SKILL.md",
+      "computedHash": "03b79d9649a968c6d678d595a8fd14fdae3a3ffa399b8d742c91e30faec5d4a9"
+    },
+    "mobile-design-system": {
+      "source": "draftbit/mobile-taste-skill",
+      "commit": "eb58d9896d446b574ba4b0fb83e3587e8708a9e1",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-design-system/SKILL.md",
+      "computedHash": "64c2bb42482353b842bdb0682f40ab874f569a233bf239fd0061cb6d690dfe9c"
+    },
+    "mobile-nav-plan": {
+      "source": "draftbit/mobile-taste-skill",
+      "commit": "eb58d9896d446b574ba4b0fb83e3587e8708a9e1",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-nav-plan/SKILL.md",
+      "computedHash": "7e585cdca6c4deebd071d71ef60754dafa4a8259dbdc5356c67a41ded348dc74"
+    },
+    "mobile-redesign-app": {
+      "source": "draftbit/mobile-taste-skill",
+      "commit": "eb58d9896d446b574ba4b0fb83e3587e8708a9e1",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-redesign-app/SKILL.md",
+      "computedHash": "ba26403259d7837c2e836819e712b556360881bfd406d73018a72d562c431e89"
+    },
+    "mobile-redesign-screen": {
+      "source": "draftbit/mobile-taste-skill",
+      "commit": "eb58d9896d446b574ba4b0fb83e3587e8708a9e1",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-redesign-screen/SKILL.md",
+      "computedHash": "d00bfbc4054a89d1f397f9cf35804083c20cfb715cae11fd8f0e13ded209e2a8"
+    },
+    "mobile-taste": {
+      "source": "draftbit/mobile-taste-skill",
+      "commit": "eb58d9896d446b574ba4b0fb83e3587e8708a9e1",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-taste/SKILL.md",
+      "computedHash": "28e1e5daea628469d87df8f90587b0b2a8f3378c18502151a043b4f85b49fa4a"
+    }
+  }
+}

@@ -12,6 +12,7 @@ const textVariants = cva("font-sans font-normal text-base", {
   variants: {
     variant: {
       default: "text-neutral-900",
+      secondary: "text-neutral-500",
     },
   },
   defaultVariants: {
