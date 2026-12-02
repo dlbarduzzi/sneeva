@@ -5,7 +5,7 @@ export default function ExploreLayout() {
     <Stack>
       <Stack.Screen
         name="explore"
-        options={{ title: "Explore", headerLargeTitleEnabled: true }}
+        options={{ title: "Explore", headerShown: false }}
       />
     </Stack>
   )

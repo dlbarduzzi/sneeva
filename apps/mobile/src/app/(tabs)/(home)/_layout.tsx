@@ -5,7 +5,7 @@ export default function HomeLayout() {
     <Stack>
       <Stack.Screen
         name="index"
-        options={{ title: "Home", headerLargeTitleEnabled: true }}
+        options={{ title: "Home", headerShown: false }}
       />
     </Stack>
   )

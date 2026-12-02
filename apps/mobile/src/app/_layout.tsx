@@ -1,40 +1,28 @@
-import { NativeTabs } from "expo-router/native-tabs"
+import { Stack } from "expo-router"
+
+import { AuthProvider, useAuth } from "@/lib/auth"
 
 import "@/styles/global.css"
 
+function RootNavigator() {
+  const { user } = useAuth()
+  const isSignedIn = user !== null
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={isSignedIn}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!isSignedIn}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+    </Stack>
+  )
+}
+
 export default function RootLayout() {
   return (
-    <NativeTabs minimizeBehavior="onScrollDown">
-      <NativeTabs.Trigger name="(home)">
-        <NativeTabs.Trigger.Icon
-          md="home"
-          sf={{
-            default: "house",
-            selected: "house.fill",
-          }}
-        />
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(explore)">
-        <NativeTabs.Trigger.Icon
-          md="explore"
-          sf={{
-            default: "safari",
-            selected: "safari.fill",
-          }}
-        />
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(settings)">
-        <NativeTabs.Trigger.Icon
-          md="settings"
-          sf={{
-            default: "gearshape",
-            selected: "gearshape.fill",
-          }}
-        />
-        <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
   )
 }

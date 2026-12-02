@@ -1,15 +1,12 @@
-import { ScrollView, View } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
+import { Screen } from "@/components/ui/screen"
 
 export default function HomeScreen() {
   return (
-    <ScrollView
-      className="flex-1 bg-neutral-100"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-6 p-4"
-    >
+    <Screen title="Home">
       <View className="gap-1">
         <Text role="heading" className="text-xl font-semibold">
           Welcome to Sneeva
@@ -26,6 +23,6 @@ export default function HomeScreen() {
           <Text>Secondary</Text>
         </Button>
       </View>
-    </ScrollView>
+    </Screen>
   )
 }

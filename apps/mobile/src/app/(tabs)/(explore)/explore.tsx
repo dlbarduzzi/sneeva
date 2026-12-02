@@ -1,6 +1,5 @@
-import { ScrollView } from "react-native"
-
 import { Text } from "@/components/ui/text"
+import { Screen } from "@/components/ui/screen"
 import { ListRow, ListSection } from "@/components/ui/list"
 
 const SAMPLE_ITEMS = [
@@ -23,11 +22,7 @@ const SAMPLE_ITEMS = [
 
 export default function ExploreScreen() {
   return (
-    <ScrollView
-      className="flex-1 bg-neutral-100"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-6 p-4"
-    >
+    <Screen title="Explore">
       <ListSection>
         {SAMPLE_ITEMS.map(item => (
           <ListRow key={item.id} className="gap-1">
@@ -36,6 +31,6 @@ export default function ExploreScreen() {
           </ListRow>
         ))}
       </ListSection>
-    </ScrollView>
+    </Screen>
   )
 }
