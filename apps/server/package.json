@@ -1,5 +1,5 @@
 {
-  "name": "@sneeva/api",
+  "name": "@sneeva/server",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -19,6 +19,6 @@
     "@types/node": "^26",
     "@types/react": "~19.3.0",
     "eslint": "^10.16.0",
-    "typescript": "~6.0.3"
+    "typescript": "catalog:"
   }
 }

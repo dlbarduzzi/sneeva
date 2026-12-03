@@ -1,4 +1,4 @@
-import { config } from "@sneeva/eslint-config"
+import { config } from "@sneeva/eslint-config/base"
 
 import expo from "eslint-plugin-expo"
 

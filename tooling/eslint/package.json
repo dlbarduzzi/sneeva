@@ -5,7 +5,7 @@
   "private": true,
   "description": "Shared ESLint config for Sneeva apps and packages",
   "exports": {
-    ".": "./index.js"
+    "./base": "./base.js"
   },
   "peerDependencies": {
     "eslint": "^10.0.0"

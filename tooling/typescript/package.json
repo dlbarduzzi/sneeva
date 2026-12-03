@@ -1,0 +1,10 @@
+{
+  "name": "@sneeva/tsconfig",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared TypeScript config for Sneeva packages",
+  "exports": {
+    "./base.json": "./base.json"
+  }
+}

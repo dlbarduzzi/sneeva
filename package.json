@@ -16,25 +16,25 @@
   },
   "license": "MIT",
   "scripts": {
-    "dev:api": "pnpm --filter @sneeva/api dev",
+    "dev:server": "pnpm --filter @sneeva/server dev",
     "dev:ios": "pnpm --filter @sneeva/mobile ios",
     "dev:mobile": "pnpm --filter @sneeva/mobile start",
     "lint": "pnpm lint:root && pnpm -r lint",
     "lint:root": "eslint . --max-warnings=0",
-    "lint:api": "pnpm --filter @sneeva/api lint",
+    "lint:server": "pnpm --filter @sneeva/server lint",
     "lint:mobile": "pnpm --filter @sneeva/mobile lint",
     "lint:fix": "eslint . --fix && pnpm -r lint:fix",
     "typecheck": "pnpm typecheck:root && pnpm -r typecheck",
     "typecheck:root": "tsc -p tsconfig.json",
-    "typecheck:api": "pnpm --filter @sneeva/api typecheck",
+    "typecheck:server": "pnpm --filter @sneeva/server typecheck",
     "typecheck:mobile": "pnpm --filter @sneeva/mobile typecheck",
     "check": "pnpm typecheck && pnpm lint",
-    "check:api": "pnpm --filter @sneeva/api check",
+    "check:server": "pnpm --filter @sneeva/server check",
     "check:mobile": "pnpm --filter @sneeva/mobile check"
   },
   "devDependencies": {
     "@sneeva/eslint-config": "workspace:*",
     "eslint": "^10.16.0",
-    "typescript": "~6.0.3"
+    "typescript": "catalog:"
   }
 }

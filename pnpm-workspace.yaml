@@ -5,6 +5,7 @@ peerDependencyRules:
 packages:
   - "apps/*"
   - "packages/*"
+  - "tooling/*"
 
 overrides:
   # NativeWind v5: pin lightningcss to avoid global.css deserialization errors.
@@ -14,3 +15,6 @@ allowBuilds:
   "@tailwindcss/oxide": false
   sharp: false
   unrs-resolver: false
+
+catalog:
+  typescript: ~6.0.3

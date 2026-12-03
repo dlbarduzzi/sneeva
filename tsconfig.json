@@ -12,7 +12,7 @@
   "include": [
     "*.mjs",
     "*.js",
-    "packages/**/*.js"
+    "tooling/**/*.js"
   ],
   "exclude": [
     "node_modules",
