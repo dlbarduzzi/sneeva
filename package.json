@@ -16,16 +16,20 @@
   },
   "license": "MIT",
   "scripts": {
+    "dev:api": "pnpm --filter @sneeva/api dev",
     "dev:ios": "pnpm --filter @sneeva/mobile ios",
     "dev:mobile": "pnpm --filter @sneeva/mobile start",
     "lint": "pnpm lint:root && pnpm -r lint",
     "lint:root": "eslint . --max-warnings=0",
+    "lint:api": "pnpm --filter @sneeva/api lint",
     "lint:mobile": "pnpm --filter @sneeva/mobile lint",
     "lint:fix": "eslint . --fix && pnpm -r lint:fix",
     "typecheck": "pnpm typecheck:root && pnpm -r typecheck",
     "typecheck:root": "tsc -p tsconfig.json",
+    "typecheck:api": "pnpm --filter @sneeva/api typecheck",
     "typecheck:mobile": "pnpm --filter @sneeva/mobile typecheck",
     "check": "pnpm typecheck && pnpm lint",
+    "check:api": "pnpm --filter @sneeva/api check",
     "check:mobile": "pnpm --filter @sneeva/mobile check"
   },
   "devDependencies": {

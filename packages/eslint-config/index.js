@@ -29,6 +29,7 @@ const sharedRules = {
     },
   ],
   "style/multiline-ternary": "off",
+  "style/no-extra-semi": "error",
   "style/operator-linebreak": "off",
   "style/quotes": "error",
   "ts/consistent-type-definitions": ["error", "type"],
