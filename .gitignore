@@ -1,6 +1,9 @@
 # deps
 node_modules/
 
+# caches (tsbuildinfo, etc.)
+.cache/
+
 # env
 .env*
 !.env.example
