@@ -30,7 +30,8 @@
     "typecheck:mobile": "pnpm --filter @sneeva/mobile typecheck",
     "check": "pnpm typecheck && pnpm lint",
     "check:server": "pnpm --filter @sneeva/server check",
-    "check:mobile": "pnpm --filter @sneeva/mobile check"
+    "check:mobile": "pnpm --filter @sneeva/mobile check",
+    "test": "pnpm -r test"
   },
   "devDependencies": {
     "@sneeva/eslint-config": "workspace:*",

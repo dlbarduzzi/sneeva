@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "private": true,
   "description": "Zod schemas shared by mobile and api",
+  "imports": {
+    "#src/*": "./src/*.ts"
+  },
   "exports": {
     "./greeting": "./src/greeting.ts"
   },

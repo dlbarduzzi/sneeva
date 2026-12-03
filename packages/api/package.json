@@ -1,0 +1,35 @@
+{
+  "name": "@sneeva/api",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "tRPC routers, context, and procedures",
+  "imports": {
+    "#src/*": "./src/*.ts"
+  },
+  "exports": {
+    "./context": "./src/context.ts",
+    "./router": "./src/router.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "check": "pnpm typecheck && pnpm lint"
+  },
+  "dependencies": {
+    "@sneeva/validators": "workspace:*",
+    "@trpc/server": "catalog:",
+    "superjson": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@sneeva/eslint-config": "workspace:*",
+    "@sneeva/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "^10.16.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
