@@ -15,6 +15,7 @@
     "with-env": "dotenv -e .env --",
     "generate": "pnpm with-env drizzle-kit generate",
     "migrate": "pnpm with-env drizzle-kit migrate",
+    "migrate:prod": "dotenv -e .env.production -- drizzle-kit migrate",
     "studio": "pnpm with-env drizzle-kit studio",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
