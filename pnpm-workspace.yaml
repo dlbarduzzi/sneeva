@@ -21,6 +21,8 @@ catalog:
   "@t3-oss/env-nextjs": ^0.13.11
   "@trpc/server": 11.35.0
   "@types/node": ^26.6.11
+  pino: ^10.4.0
+  pino-pretty: ^13.2.0
   superjson: ^2.2.7
   typescript: ~6.0.3
   vitest: ^5.1.2
