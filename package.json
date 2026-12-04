@@ -31,7 +31,12 @@
     "check": "pnpm typecheck && pnpm lint",
     "check:server": "pnpm --filter @sneeva/server check",
     "check:mobile": "pnpm --filter @sneeva/mobile check",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @sneeva/db generate",
+    "db:migrate": "pnpm --filter @sneeva/db migrate",
+    "db:studio": "pnpm --filter @sneeva/db studio"
   },
   "devDependencies": {
     "@sneeva/eslint-config": "workspace:*",

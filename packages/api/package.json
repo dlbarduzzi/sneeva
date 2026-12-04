@@ -20,9 +20,11 @@
     "check": "pnpm typecheck && pnpm lint"
   },
   "dependencies": {
+    "@sneeva/db": "workspace:*",
     "@sneeva/validators": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "@trpc/server": "catalog:",
+    "drizzle-orm": "catalog:",
     "superjson": "catalog:",
     "zod": "catalog:"
   },

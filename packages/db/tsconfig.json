@@ -1,0 +1,13 @@
+{
+  "extends": "@sneeva/tsconfig/base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "drizzle.config.ts",
+    "eslint.config.mjs"
+  ]
+}

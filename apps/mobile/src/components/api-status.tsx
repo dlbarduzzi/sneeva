@@ -10,12 +10,13 @@ import { useAuth } from "@/lib/auth"
 import { useTRPC } from "@/lib/trpc"
 
 // Live connectivity check against the API: proves requests, superjson (the Date), and
-// shared input validation (the greeting) work end to end.
+// shared input validation (the greeting) work end to end, plus database reachability.
 function ApiStatus() {
   const trpc = useTRPC()
   const { user } = useAuth()
 
   const ping = useQuery(trpc.health.ping.queryOptions())
+  const database = useQuery(trpc.health.database.queryOptions())
   const hello = useQuery(trpc.greeting.hello.queryOptions({ name: user?.firstName ?? "there" }))
 
   const hasError = ping.isError || hello.isError
@@ -25,9 +26,14 @@ function ApiStatus() {
   const greeting = hello.data?.message ?? "Unavailable"
   const serverTime = ping.data?.timestamp.toLocaleTimeString() ?? "Unavailable"
 
+  const databaseStatus = database.isLoading
+    ? "Checking…"
+    : database.isError ? "Unreachable" : "Online"
+
   function retry() {
     void ping.refetch()
     void hello.refetch()
+    void database.refetch()
   }
 
   return (
@@ -54,6 +60,15 @@ function ApiStatus() {
             <ListRow className="flex-row items-center justify-between gap-4">
               <Text>Greeting</Text>
               <Text variant="secondary">{greeting}</Text>
+            </ListRow>
+            <ListRow className="flex-row items-center justify-between gap-4">
+              <Text>Database</Text>
+              <Text
+                variant="secondary"
+                className={database.isError ? "text-red-600" : ""}
+              >
+                {databaseStatus}
+              </Text>
             </ListRow>
           </Fragment>
         ) : null}

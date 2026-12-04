@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@sneeva/api": "workspace:*",
+    "@sneeva/db": "workspace:*",
     "@t3-oss/env-nextjs": "catalog:",
     "@trpc/server": "catalog:",
     "jiti": "^2.7.0",

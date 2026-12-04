@@ -1,0 +1,40 @@
+{
+  "name": "@sneeva/db",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Drizzle schema, client, and migrations",
+  "imports": {
+    "#src/*": "./src/*.ts"
+  },
+  "exports": {
+    "./client": "./src/client.ts",
+    "./env": "./src/env.ts"
+  },
+  "scripts": {
+    "with-env": "dotenv -e .env --",
+    "generate": "pnpm with-env drizzle-kit generate",
+    "migrate": "pnpm with-env drizzle-kit migrate",
+    "studio": "pnpm with-env drizzle-kit studio",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && pnpm lint"
+  },
+  "dependencies": {
+    "@t3-oss/env-core": "catalog:",
+    "drizzle-orm": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@sneeva/eslint-config": "workspace:*",
+    "@sneeva/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "dotenv-cli": "^11.1.0",
+    "drizzle-kit": "catalog:",
+    "eslint": "^10.16.0",
+    "typescript": "catalog:"
+  }
+}
