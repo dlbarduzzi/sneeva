@@ -9,6 +9,7 @@
   },
   "exports": {
     "./context": "./src/context.ts",
+    "./env": "./src/env.ts",
     "./router": "./src/router.ts"
   },
   "scripts": {
@@ -20,6 +21,7 @@
   },
   "dependencies": {
     "@sneeva/validators": "workspace:*",
+    "@t3-oss/env-core": "catalog:",
     "@trpc/server": "catalog:",
     "superjson": "catalog:",
     "zod": "catalog:"
