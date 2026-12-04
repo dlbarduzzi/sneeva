@@ -1,5 +1,6 @@
 import { Stack } from "expo-router"
 
+import { ApiProvider } from "@/lib/trpc"
 import { AuthProvider, useAuth } from "@/lib/auth"
 
 import "@/styles/global.css"
@@ -21,8 +22,10 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <ApiProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </ApiProvider>
   )
 }

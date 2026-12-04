@@ -21,6 +21,31 @@ export default config({
   files: ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
   rules: {
     "react-refresh/only-export-components": "off",
+    // Server code must never reach the app bundle: the api package is types-only here,
+    // and server-only packages are off-limits entirely.
+    "ts/no-restricted-imports": ["error", {
+      patterns: [
+        {
+          group: [
+            "@sneeva/api",
+            "@sneeva/api/*",
+          ],
+          message: "Only `import type` is allowed from @sneeva/api in the mobile app.",
+          allowTypeImports: true,
+        },
+        {
+          group: [
+            "@sneeva/db",
+            "@sneeva/db/*",
+            "@sneeva/auth",
+            "@sneeva/auth/*",
+            "@sneeva/server",
+            "@sneeva/server/*",
+          ],
+          message: "Server-only package: not allowed in the mobile app.",
+        },
+      ],
+    }],
     "style/jsx-curly-newline": "off",
   },
 }, {

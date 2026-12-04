@@ -4,6 +4,8 @@ import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
 import { Screen } from "@/components/ui/screen"
 
+import { ApiStatus } from "@/components/api-status"
+
 export default function HomeScreen() {
   return (
     <Screen title="Home">
@@ -26,6 +28,7 @@ export default function HomeScreen() {
           <Text>Secondary</Text>
         </Button>
       </View>
+      <ApiStatus />
     </Screen>
   )
 }
