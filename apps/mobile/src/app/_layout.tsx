@@ -6,8 +6,15 @@ import { AuthProvider, useAuth } from "@/lib/auth"
 import "@/styles/global.css"
 
 function RootNavigator() {
-  const { user } = useAuth()
+  const { user, isPending } = useAuth()
+
   const isSignedIn = user !== null
+
+  // Avoid flashing the sign-in screen while the stored session loads.
+  if (isPending) {
+    return null
+  }
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={isSignedIn}>

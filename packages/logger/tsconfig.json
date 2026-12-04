@@ -1,0 +1,12 @@
+{
+  "extends": "@sneeva/tsconfig/base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "eslint.config.mjs"
+  ]
+}

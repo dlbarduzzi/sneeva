@@ -17,7 +17,6 @@ export default function ProfileScreen() {
     return null
   }
 
-  const fullName = `${user.firstName} ${user.lastName}`
   const version = Constants.expoConfig?.version ?? "Unknown"
 
   return (
@@ -25,18 +24,18 @@ export default function ProfileScreen() {
       <View className="items-center gap-3">
         {/* Avatar placeholder until users can upload an image. */}
         <View
-          accessibilityLabel={`${fullName} avatar`}
+          accessibilityLabel={`${user.name} avatar`}
           className="size-24 rounded-full bg-neutral-300"
         />
         <View className="items-center gap-0.5">
-          <Text className="text-xl font-semibold">{fullName}</Text>
+          <Text className="text-xl font-semibold">{user.name}</Text>
           <Text variant="secondary">{user.email}</Text>
         </View>
       </View>
       <ListSection>
         <ListRow className="flex-row items-center justify-between gap-4">
           <Text>Name</Text>
-          <Text variant="secondary">{fullName}</Text>
+          <Text variant="secondary">{user.name}</Text>
         </ListRow>
         <ListRow className="flex-row items-center justify-between gap-4">
           <Text>Email</Text>
@@ -49,7 +48,10 @@ export default function ProfileScreen() {
           <Text variant="secondary">{version}</Text>
         </ListRow>
       </ListSection>
-      <Button variant="outline" onPress={signOut}>
+      <Button
+        variant="outline"
+        onPress={() => void signOut()}
+      >
         <Text className="text-red-600">Sign out</Text>
       </Button>
     </Screen>

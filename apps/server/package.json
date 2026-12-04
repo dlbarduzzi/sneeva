@@ -13,9 +13,12 @@
   },
   "dependencies": {
     "@sneeva/api": "workspace:*",
+    "@sneeva/auth": "workspace:*",
     "@sneeva/db": "workspace:*",
+    "@sneeva/logger": "workspace:*",
     "@t3-oss/env-nextjs": "catalog:",
     "@trpc/server": "catalog:",
+    "better-auth": "catalog:",
     "jiti": "^2.7.0",
     "next": "16.4.6",
     "pino": "catalog:",

@@ -4,7 +4,7 @@ import * as z from "zod"
 import superjson from "superjson"
 
 import { env } from "#src/env"
-import { initTRPC } from "@trpc/server"
+import { initTRPC, TRPCError } from "@trpc/server"
 
 const isProduction = env.NODE_ENV === "production"
 
@@ -34,4 +34,11 @@ const router = t.router
 const publicProcedure = t.procedure
 const createCallerFactory = t.createCallerFactory
 
-export { createCallerFactory, publicProcedure, router }
+const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
+  if (!ctx.session) {
+    throw new TRPCError({ code: "UNAUTHORIZED" })
+  }
+  return next({ ctx: { session: ctx.session } })
+})
+
+export { createCallerFactory, protectedProcedure, publicProcedure, router }

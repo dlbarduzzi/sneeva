@@ -39,6 +39,8 @@ export default config({
             "@sneeva/db/*",
             "@sneeva/auth",
             "@sneeva/auth/*",
+            "@sneeva/logger",
+            "@sneeva/logger/*",
             "@sneeva/server",
             "@sneeva/server/*",
           ],

@@ -1,7 +1,7 @@
 import pino from "pino"
 import pretty from "pino-pretty"
 
-import { env } from "@/lib/env"
+import { env } from "#src/env"
 
 const isDev = env.NODE_ENV === "development"
 const level = env.LOG_LEVEL ?? (isDev ? "debug" : "info")

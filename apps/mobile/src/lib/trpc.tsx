@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { createTRPCClient, httpBatchLink, routerType } from "@trpc/client"
 
 import { env } from "@/lib/env"
+import { authClient } from "@/lib/auth-client"
 
 const { TRPCProvider, useTRPC } = createTRPCContext({ router: routerType<AppRouter>() })
 
@@ -34,8 +35,17 @@ function makeTRPCClient() {
       httpBatchLink({
         url: `${env.EXPO_PUBLIC_API_URL}/api/trpc`,
         transformer: superjson,
-        headers: {
-          "x-app-version": APP_VERSION,
+        async headers() {
+          // React Native has no cookie jar: send the session cookie from SecureStore explicitly.
+          const cookie = await authClient.getCookie()
+          return {
+            "x-app-version": APP_VERSION,
+            ...(cookie ? { Cookie: cookie } : {}),
+          }
+        },
+        // "include" can interfere with the manually set Cookie header (better-auth Expo docs).
+        async fetch(url, options) {
+          return fetch(url, { ...options, credentials: "omit" })
         },
       }),
     ],

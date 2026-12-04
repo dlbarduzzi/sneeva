@@ -1,0 +1,36 @@
+{
+  "name": "@sneeva/auth",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "better-auth server config (server-only)",
+  "imports": {
+    "#src/*": "./src/*.ts"
+  },
+  "exports": {
+    "./auth": "./src/auth.ts",
+    "./env": "./src/env.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && pnpm lint"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "catalog:",
+    "@better-auth/expo": "catalog:",
+    "@sneeva/db": "workspace:*",
+    "@sneeva/logger": "workspace:*",
+    "@t3-oss/env-core": "catalog:",
+    "better-auth": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@sneeva/eslint-config": "workspace:*",
+    "@sneeva/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "^10.16.0",
+    "typescript": "catalog:"
+  }
+}

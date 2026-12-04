@@ -1,11 +1,13 @@
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server"
 
+import { userRouter } from "#src/routers/user"
 import { healthRouter } from "#src/routers/health"
 import { greetingRouter } from "#src/routers/greeting"
 
 import { createCallerFactory, router } from "#src/trpc"
 
 const appRouter = router({
+  user: userRouter,
   health: healthRouter,
   greeting: greetingRouter,
 })

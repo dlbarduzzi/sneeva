@@ -17,7 +17,14 @@ function ApiStatus() {
 
   const ping = useQuery(trpc.health.ping.queryOptions())
   const database = useQuery(trpc.health.database.queryOptions())
-  const hello = useQuery(trpc.greeting.hello.queryOptions({ name: user?.firstName ?? "there" }))
+
+  // Protected procedure: proves the session cookie reaches the API.
+  const me = useQuery(trpc.user.me.queryOptions())
+  const firstName = user?.name.split(" ")[0] ?? ""
+
+  const hello = useQuery(trpc.greeting.hello.queryOptions({
+    name: firstName === "" ? "there" : firstName,
+  }))
 
   const hasError = ping.isError || hello.isError
   const isChecking = ping.isLoading || hello.isLoading
@@ -25,6 +32,10 @@ function ApiStatus() {
   const status = isChecking ? "Checking…" : hasError ? "Unreachable" : "Online"
   const greeting = hello.data?.message ?? "Unavailable"
   const serverTime = ping.data?.timestamp.toLocaleTimeString() ?? "Unavailable"
+
+  const session = me.isLoading ? "Checking…" : me.isError
+    ? "Not authorized"
+    : (me.data?.email ?? "Unavailable")
 
   const databaseStatus = database.isLoading
     ? "Checking…"
@@ -34,6 +45,7 @@ function ApiStatus() {
     void ping.refetch()
     void hello.refetch()
     void database.refetch()
+    void me.refetch()
   }
 
   return (
@@ -68,6 +80,15 @@ function ApiStatus() {
                 className={database.isError ? "text-red-600" : ""}
               >
                 {databaseStatus}
+              </Text>
+            </ListRow>
+            <ListRow className="flex-row items-center justify-between gap-4">
+              <Text>Session</Text>
+              <Text
+                variant="secondary"
+                className={me.isError ? "text-red-600" : ""}
+              >
+                {session}
               </Text>
             </ListRow>
           </Fragment>

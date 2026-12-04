@@ -6,7 +6,7 @@ import { appRouter } from "@sneeva/api/router"
 import { createTRPCContext } from "@sneeva/api/context"
 
 import { env } from "@/lib/env"
-import { logger } from "@/lib/logger"
+import { logger } from "@sneeva/logger/logger"
 
 async function handler(req: Request): Promise<Response> {
   return fetchRequestHandler({

@@ -1,37 +1,59 @@
 import type { ReactNode } from "react"
 
-import { createContext, use, useMemo, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
+import { createContext, use, useMemo } from "react"
+
+import { authClient } from "@/lib/auth-client"
 
 type User = {
   id: string
-  firstName: string
-  lastName: string
+  name: string
   email: string
+  image: string | null
 }
 
 type AuthContextValue = {
   user: User | null
-  signIn: () => void
-  signOut: () => void
-}
-
-const MOCK_USER: User = {
-  id: "mock-user-1",
-  firstName: "Alex",
-  lastName: "Morgan",
-  email: "alex.morgan@example.com",
+  // True until the stored session has been read (and refreshed) on launch.
+  isPending: boolean
+  signIn: () => Promise<void>
+  signOut: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  const queryClient = useQueryClient()
+  const { data, isPending } = authClient.useSession()
+
+  const sessionUser = data?.user
+
+  const user = useMemo<User | null>(() => sessionUser ? {
+    id: sessionUser.id,
+    name: sessionUser.name,
+    email: sessionUser.email,
+    image: sessionUser.image ?? null,
+  } : null, [sessionUser])
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
-    signIn: () => setUser(MOCK_USER),
-    signOut: () => setUser(null),
-  }), [user])
+    isPending,
+    signIn: async () => {
+      // Opens Google in an in-app browser; the server redirects back to sneeva:// when done.
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      })
+      if (error) {
+        throw new Error(error.message ?? "Sign in failed")
+      }
+    },
+    signOut: async () => {
+      await authClient.signOut()
+      // Drop cached data from the previous user.
+      queryClient.clear()
+    },
+  }), [user, isPending, queryClient])
 
   return <AuthContext value={value}>{children}</AuthContext>
 }
