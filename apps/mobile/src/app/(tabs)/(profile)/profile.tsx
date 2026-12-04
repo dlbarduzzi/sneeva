@@ -1,6 +1,7 @@
 import Constants from "expo-constants"
 
-import { View } from "react-native"
+import { Image } from "expo-image"
+import { StyleSheet, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
@@ -22,11 +23,21 @@ export default function ProfileScreen() {
   return (
     <Screen title="Profile">
       <View className="items-center gap-3">
-        {/* Avatar placeholder until users can upload an image. */}
         <View
+          accessible
+          accessibilityRole="image"
           accessibilityLabel={`${user.name} avatar`}
-          className="size-24 rounded-full bg-neutral-300"
-        />
+          className="size-24 overflow-hidden rounded-full bg-neutral-300"
+        >
+          {user.image !== null && user.image !== "" ? (
+            <Image
+              source={{ uri: user.image }}
+              contentFit="cover"
+              transition={150}
+              style={StyleSheet.absoluteFill}
+            />
+          ) : null}
+        </View>
         <View className="items-center gap-0.5">
           <Text className="text-xl font-semibold">{user.name}</Text>
           <Text variant="secondary">{user.email}</Text>
