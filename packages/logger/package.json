@@ -9,7 +9,8 @@
   },
   "exports": {
     "./env": "./src/env.ts",
-    "./logger": "./src/logger.ts"
+    "./logger": "./src/logger.ts",
+    "./request-context": "./src/request-context.ts"
   },
   "scripts": {
     "lint": "eslint . --max-warnings=0",
