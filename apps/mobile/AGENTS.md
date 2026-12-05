@@ -31,6 +31,15 @@ Run `pnpm check` before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
+## Talking to the server
+
+- `src/lib/trpc.tsx`: `ApiProvider` (React Query + tRPC) and `useTRPC`. `httpBatchLink` to `${EXPO_PUBLIC_API_URL}/api/trpc` with `superjson`, an `x-app-version` header, and the session `Cookie` from `authClient.getCookie()` with `credentials: "omit"` (React Native has no cookie jar).
+- `src/lib/auth-client.ts`: better-auth Expo client; the session cookie lives in SecureStore. `src/lib/auth.tsx`: `useAuth` wraps `authClient.useSession()`. Sign-out clears the query cache.
+- Import only types from `@sneeva/api` (`AppRouter`, `RouterOutputs`); runtime schemas come from `@sneeva/validators`. ESLint enforces this.
+- Install `@trpc/*`, `@tanstack/react-query`, `superjson` and better-auth packages with `catalog:` (`pnpm add`), not `expo install`: they must match the server's versions. Use `expo install` for Expo SDK packages.
+- `src/lib/env.ts` validates `EXPO_PUBLIC_API_URL` with plain Zod (not t3-env). Each developer sets it in `apps/mobile/.env.local`. The value is inlined at bundle time: restart Metro with `--clear` after changing it. It must be the same origin as the server's `BETTER_AUTH_URL` (see `packages/auth/AGENTS.md`).
+- Opening the dev client from the CLI: the build registers `sneeva://` (not `exp+sneeva://`), so open `sneeva://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081`.
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.
