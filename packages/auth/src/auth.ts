@@ -22,6 +22,9 @@ const auth = betterAuth({
     },
   },
   trustedOrigins: [APP_SCHEME],
+  rateLimit: {
+    storage: "database",
+  },
   plugins: [expo()],
   advanced: {
     database: {

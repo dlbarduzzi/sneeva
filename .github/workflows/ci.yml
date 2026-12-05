@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# One run per branch:
+# - a new push to a PR cancels its previous run.
+# - runs on main always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Required status check name for the main branch ruleset: keep it stable.
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Placeholders, not secrets: `pnpm check` loads apps/server/next.config.ts, which
+      # validates the server env. Nothing here connects to a real service.
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-placeholder-secret-at-least-32-chars
+      GOOGLE_CLIENT_ID: ci
+      GOOGLE_CLIENT_SECRET: ci
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs pnpm and Node from `devEngines` in the root package.json, then runs
+      # `pnpm install` (frozen lockfile in CI).
+      - uses: pnpm/setup@v3
+        with:
+          cache: true
+
+      - name: Typecheck and lint
+        run: pnpm check
+
+      - name: Test
+        run: pnpm test
+
+      # Fails when packages/db/src/schemas changed without a generated migration.
+      - name: Migrations match the schema
+        run: |
+          pnpm --filter @sneeva/db exec drizzle-kit generate
+          if [ -n "$(git status --porcelain packages/db/migrations)" ]; then
+            echo "::error::Schema changed without a migration. Run 'pnpm db:generate' and commit the result."
+            git status --porcelain packages/db/migrations
+            exit 1
+          fi

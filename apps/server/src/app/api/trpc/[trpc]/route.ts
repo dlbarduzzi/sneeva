@@ -2,11 +2,12 @@ import * as z from "zod"
 
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch"
 
+import { logger } from "@sneeva/logger/logger"
 import { appRouter } from "@sneeva/api/router"
 import { createTRPCContext } from "@sneeva/api/context"
 
 import { env } from "@/lib/env"
-import { logger } from "@sneeva/logger/logger"
+import { withRequestId } from "@/lib/request-id"
 
 async function handler(req: Request): Promise<Response> {
   return fetchRequestHandler({
@@ -24,9 +25,15 @@ async function handler(req: Request): Promise<Response> {
       }
 
       if (error.code === "INTERNAL_SERVER_ERROR") {
-        // `cause` is the original thrown error; the TRPCError wrapper only repeats its message.
-        // pino serializes `err` (type, message, stack, cause) with its standard error serializer.
+        // `cause` is the original thrown error; the TRPCError wrapper only repeats
+        // its message. pino serializes `err` (type, message, stack, cause) with its
+        // standard error serializer.
         logger.error({ ...meta, err: error.cause ?? error }, "tRPC request failed")
+        return
+      }
+
+      if (error.code === "TOO_MANY_REQUESTS") {
+        logger.warn(meta, "tRPC request rate limited")
         return
       }
 
@@ -41,4 +48,6 @@ async function handler(req: Request): Promise<Response> {
   })
 }
 
-export { handler as GET, handler as POST }
+const handle = withRequestId(handler)
+
+export { handle as GET, handle as POST }

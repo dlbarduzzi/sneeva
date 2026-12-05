@@ -1,10 +1,10 @@
 import { sql } from "drizzle-orm"
 
-import { publicProcedure, router } from "#src/trpc"
+import { publicProcedure, router, unlimitedProcedure } from "#src/trpc"
 
 const healthRouter = router({
-  // Server liveness only: never touches the database.
-  ping: publicProcedure.query(() => {
+  // Server liveness only: never touches the database (so no rate limit, which would).
+  ping: unlimitedProcedure.query(() => {
     return {
       status: "ok" as const,
       timestamp: new Date(),
