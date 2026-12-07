@@ -1,16 +1,29 @@
+import * as SplashScreen from "expo-splash-screen"
+
 import { Stack } from "expo-router"
+import { useEffect } from "react"
 
 import { ApiProvider } from "@/lib/trpc"
 import { AuthProvider, useAuth } from "@/lib/auth"
 
 import "@/styles/global.css"
 
+// Keep the native splash up until the stored session has loaded.
+void SplashScreen.preventAutoHideAsync()
+SplashScreen.setOptions({ duration: 300, fade: true })
+
 function RootNavigator() {
   const { user, isPending } = useAuth()
 
   const isSignedIn = user !== null
 
-  // Avoid flashing the sign-in screen while the stored session loads.
+  useEffect(() => {
+    if (!isPending) {
+      SplashScreen.hide()
+    }
+  }, [isPending])
+
+  // The splash covers this; rendering nothing avoids flashing the sign-in screen.
   if (isPending) {
     return null
   }

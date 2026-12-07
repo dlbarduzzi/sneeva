@@ -14,7 +14,7 @@ export default config({
   },
   ignores: [
     ".expo/**",
-    "assets/expo.icon/**",
+    "assets/sneeva.icon/**",
     "expo-env.d.ts",
   ],
 }, {
