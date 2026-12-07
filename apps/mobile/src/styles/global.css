@@ -3,11 +3,69 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
-@theme {
-  --font-sans: "Inter";
+:root {
+  /* Must come after nativewind/theme, whose platform :root values would otherwise win. */
+  --font-sans: Inter;
+
+  --background: var(--color-neutral-100);
+  --foreground: var(--color-neutral-900);
+
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-900);
+
+  --primary: var(--color-blue-600);
+  --primary-foreground: var(--color-white);
+
+  --secondary: var(--color-neutral-200);
+  --secondary-foreground: var(--color-neutral-900);
+
+  --muted: var(--color-neutral-200);
+  --muted-foreground: var(--color-neutral-500);
+
+  --accent: var(--color-neutral-200);
+  --accent-foreground: var(--color-neutral-900);
+
+  --destructive: var(--color-red-600);
+  --destructive-foreground: var(--color-white);
+
+  --border: var(--color-neutral-200);
+  --input: var(--color-neutral-300);
+  --ring: var(--color-blue-600);
 }
 
-/* Must come after nativewind/theme, whose platform :root values would otherwise win. */
-:root {
-  --font-sans: Inter;
+@theme {
+  --font-sans: "Inter";
+
+  /*
+   * Radius scale. lg is the base (buttons, grouped lists).
+   * Fixed values: react-native-css drops calc() on variables.
+   */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+/*
+ * `inline` makes utilities reference the :root variables.
+ * Overriding them (dark mode) restyles every utility.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }

@@ -8,7 +8,7 @@ type ListSectionProps = ComponentProps<typeof View>
 function ListSection({ className, children, ...props }: ListSectionProps) {
   return (
     <View
-      className={cn("overflow-hidden rounded-xl bg-white", className)}
+      className={cn("overflow-hidden rounded-lg bg-white", className)}
       {...props}
     >
       <View

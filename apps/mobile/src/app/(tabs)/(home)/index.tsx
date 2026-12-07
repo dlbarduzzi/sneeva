@@ -1,3 +1,4 @@
+import { Link } from "expo-router"
 import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
@@ -16,7 +17,7 @@ export default function HomeScreen() {
         >
           Welcome to Sneeva
         </Text>
-        <Text variant="secondary">
+        <Text className="text-muted-foreground">
           This is the Home tab.
         </Text>
       </View>
@@ -27,6 +28,11 @@ export default function HomeScreen() {
         <Button variant="outline">
           <Text>Secondary</Text>
         </Button>
+        <Link href="/design-system" asChild>
+          <Button variant="secondary">
+            <Text>Design system</Text>
+          </Button>
+        </Link>
       </View>
       <ApiStatus />
     </Screen>

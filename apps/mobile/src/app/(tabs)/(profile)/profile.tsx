@@ -40,30 +40,30 @@ export default function ProfileScreen() {
         </View>
         <View className="items-center gap-0.5">
           <Text className="text-xl font-semibold">{user.name}</Text>
-          <Text variant="secondary">{user.email}</Text>
+          <Text className="text-muted-foreground">{user.email}</Text>
         </View>
       </View>
       <ListSection>
         <ListRow className="flex-row items-center justify-between gap-4">
           <Text>Name</Text>
-          <Text variant="secondary">{user.name}</Text>
+          <Text className="text-muted-foreground">{user.name}</Text>
         </ListRow>
         <ListRow className="flex-row items-center justify-between gap-4">
           <Text>Email</Text>
-          <Text variant="secondary">{user.email}</Text>
+          <Text className="text-muted-foreground">{user.email}</Text>
         </ListRow>
       </ListSection>
       <ListSection>
         <ListRow className="flex-row items-center justify-between gap-4">
           <Text>Version</Text>
-          <Text variant="secondary">{version}</Text>
+          <Text className="text-muted-foreground">{version}</Text>
         </ListRow>
       </ListSection>
       <Button
         variant="outline"
         onPress={() => void signOut()}
       >
-        <Text className="text-red-600">Sign out</Text>
+        <Text className="text-destructive">Sign out</Text>
       </Button>
     </Screen>
   )

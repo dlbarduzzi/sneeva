@@ -27,7 +27,7 @@ export default function ExploreScreen() {
         {SAMPLE_ITEMS.map(item => (
           <ListRow key={item.id} className="gap-1">
             <Text className="font-semibold">{item.title}</Text>
-            <Text variant="secondary">{item.description}</Text>
+            <Text className="text-muted-foreground">{item.description}</Text>
           </ListRow>
         ))}
       </ListSection>
