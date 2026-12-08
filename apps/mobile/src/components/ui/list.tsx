@@ -8,11 +8,11 @@ type ListSectionProps = ComponentProps<typeof View>
 function ListSection({ className, children, ...props }: ListSectionProps) {
   return (
     <View
-      className={cn("overflow-hidden rounded-xl bg-white", className)}
+      className={cn("overflow-hidden rounded-2xl bg-card shadow-card", className)}
       {...props}
     >
       <View
-        className="ml-4 bg-neutral-200"
+        className="ml-4 bg-border"
         style={{ rowGap: StyleSheet.hairlineWidth }}
       >
         {children}
@@ -28,7 +28,7 @@ function ListRow({ className, ...props }: ListRowProps) {
     <View
       accessible
       className={cn(
-        "-ml-4 min-h-11 justify-center bg-white px-4 py-3",
+        "-ml-4 min-h-11 justify-center bg-card px-4 py-3",
         className,
       )}
       {...props}

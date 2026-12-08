@@ -66,7 +66,14 @@ export default config({
     "react-native/no-raw-text": [
       "error",
       {
-        skip: ["NativeTabs.Trigger.Label"],
+        // Components that render their children inside <Text>.
+        skip: [
+          "NativeTabs.Trigger.Label",
+          "CardTitle",
+          "CardDescription",
+          "InsightTitle",
+          "InsightDescription",
+        ],
       },
     ],
     "react-native/no-single-element-style-arrays": "error",

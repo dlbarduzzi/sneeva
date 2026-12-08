@@ -20,6 +20,7 @@
     "@expo/ui": "~58.0.30",
     "@rn-primitives/slot": "^1.5.2",
     "@sneeva/validators": "workspace:*",
+    "@tabler/icons-react-native": "^3.55.0",
     "@tanstack/react-query": "catalog:",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
