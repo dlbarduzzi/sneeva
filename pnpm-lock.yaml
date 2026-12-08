@@ -281,6 +281,9 @@ importers:
       '@sneeva/validators':
         specifier: workspace:*
         version: link:../../packages/validators
+      '@tabler/icons-react-native':
+        specifier: ^3.55.0
+        version: 3.55.0(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react@19.3.0)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.0)
@@ -2948,6 +2951,15 @@ packages:
         optional: true
       zod:
         optional: true
+
+  '@tabler/icons-react-native@3.55.0':
+    resolution: {integrity: sha512-M7259MJ49iUleNGMe663fzvJoOlw+FV9j1++MhGW58WWHWlupzj40s/nF0iZ0vVSBs0yLI/QZoJy0W8e9QlWzw==}
+    peerDependencies:
+      react: '>= 16.5.1'
+      react-native-svg: '>= 13.0.0'
+
+  '@tabler/icons@3.55.0':
+    resolution: {integrity: sha512-ngGMQcduaI9os/6YY7tcWaJamGBNSwZXdpPtfuqw+zV42//tb1JFMZNqJoFeXnLQU9EwHqX9UfR9vxUodNKZkg==}
 
   '@tailwindcss/node@4.1.12':
     resolution: {integrity: sha512-3hm9brwvQkZFe++SBt+oLjo4OLDtkvlE8q2WalaD/7QWaeM7KEJbAiY/LJZUaCs7Xa8aUu4xy3uoyX4q54UVdQ==}
@@ -8884,6 +8896,14 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
       zod: 4.6.7
+
+  '@tabler/icons-react-native@3.55.0(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      '@tabler/icons': 3.55.0
+      react: 19.3.0
+      react-native-svg: 15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+
+  '@tabler/icons@3.55.0': {}
 
   '@tailwindcss/node@4.1.12':
     dependencies:

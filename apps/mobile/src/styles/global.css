@@ -3,11 +3,86 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
+/*
+ * Palette: raw brand colors from the visual identity. Components never use these
+ * directly; they use the semantic tokens below. Status colors (success, warning,
+ * info) have no semantic pair yet: add one when a component needs it.
+ */
 @theme {
   --font-sans: "Inter";
+
+  --color-eucalyptus: #304c49;
+  --color-sage: #6b8d80;
+  --color-mist: #dde8e0;
+  --color-ivory: #f8f7f3;
+  --color-linen: #fcfbf8;
+  --color-slate: #1f2a28;
+  --color-stone: #5b6b66;
+  --color-haze: #e3e8e6;
+
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  /* Elevation: soft, low-contrast, tinted with slate instead of pure black. */
+  --shadow-card: 0 4px 16px 0 rgb(31 42 40 / 0.06), 0 1px 2px 0 rgb(31 42 40 / 0.04);
 }
 
-/* Must come after nativewind/theme, whose platform :root values would otherwise win. */
+/*
+ * Semantic tokens (shadcn/ui names). Must come after nativewind/theme, whose
+ * platform :root values would otherwise win. Dark mode later = one more block
+ * overriding these variables.
+ */
 :root {
   --font-sans: Inter;
+
+  --background: var(--color-ivory);
+  --foreground: var(--color-slate);
+
+  --card: var(--color-linen);
+  --card-foreground: var(--color-slate);
+
+  --primary: var(--color-eucalyptus);
+  --primary-foreground: var(--color-white);
+
+  --secondary: var(--color-mist);
+  --secondary-foreground: var(--color-eucalyptus);
+
+  --muted: var(--color-haze);
+  --muted-foreground: var(--color-stone);
+
+  --accent: var(--color-mist);
+  --accent-foreground: var(--color-eucalyptus);
+
+  --destructive: var(--color-error);
+  --destructive-foreground: var(--color-white);
+
+  --border: var(--color-haze);
+  --input: var(--color-haze);
+  --ring: var(--color-eucalyptus);
+}
+
+/*
+ * `inline` makes utilities reference the :root variables, so overriding them
+ * (dark mode) restyles every utility.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }

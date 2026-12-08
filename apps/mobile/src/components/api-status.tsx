@@ -50,15 +50,14 @@ function ApiStatus() {
 
   return (
     <View className="gap-2">
-      <Text variant="secondary" className="px-4 text-sm">
+      <Text className="text-muted-foreground px-4 text-sm">
         API status
       </Text>
       <ListSection>
         <ListRow className="flex-row items-center justify-between gap-4">
           <Text>Server</Text>
           <Text
-            variant="secondary"
-            className={hasError ? "text-red-600" : ""}
+            className={hasError ? "text-destructive" : "text-muted-foreground"}
           >
             {status}
           </Text>
@@ -67,17 +66,16 @@ function ApiStatus() {
           <Fragment>
             <ListRow className="flex-row items-center justify-between gap-4">
               <Text>Server time</Text>
-              <Text variant="secondary">{serverTime}</Text>
+              <Text className="text-muted-foreground">{serverTime}</Text>
             </ListRow>
             <ListRow className="flex-row items-center justify-between gap-4">
               <Text>Greeting</Text>
-              <Text variant="secondary">{greeting}</Text>
+              <Text className="text-muted-foreground">{greeting}</Text>
             </ListRow>
             <ListRow className="flex-row items-center justify-between gap-4">
               <Text>Database</Text>
               <Text
-                variant="secondary"
-                className={database.isError ? "text-red-600" : ""}
+                className={database.isError ? "text-destructive" : "text-muted-foreground"}
               >
                 {databaseStatus}
               </Text>
@@ -85,8 +83,7 @@ function ApiStatus() {
             <ListRow className="flex-row items-center justify-between gap-4">
               <Text>Session</Text>
               <Text
-                variant="secondary"
-                className={me.isError ? "text-red-600" : ""}
+                className={me.isError ? "text-destructive" : "text-muted-foreground"}
               >
                 {session}
               </Text>
@@ -97,8 +94,7 @@ function ApiStatus() {
       {hasError ? (
         <View className="gap-3">
           <Text
-            variant="secondary"
-            className="px-4 text-sm"
+            className="text-muted-foreground px-4 text-sm"
           >
             Could not reach the API.
             {" "}

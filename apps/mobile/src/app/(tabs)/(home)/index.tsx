@@ -1,6 +1,9 @@
+import { Link } from "expo-router"
 import { View } from "react-native"
+import { IconChevronRight } from "@tabler/icons-react-native"
 
 import { Text } from "@/components/ui/text"
+import { Icon } from "@/components/ui/icon"
 import { Button } from "@/components/ui/button"
 import { Screen } from "@/components/ui/screen"
 
@@ -16,18 +19,16 @@ export default function HomeScreen() {
         >
           Welcome to Sneeva
         </Text>
-        <Text variant="secondary">
+        <Text className="text-muted-foreground">
           This is the Home tab.
         </Text>
       </View>
-      <View className="gap-3">
-        <Button>
-          <Text>Primary</Text>
-        </Button>
+      <Link href="/design-system" asChild>
         <Button variant="outline">
-          <Text>Secondary</Text>
+          <Text>Design system</Text>
+          <Icon as={IconChevronRight} />
         </Button>
-      </View>
+      </Link>
       <ApiStatus />
     </Screen>
   )

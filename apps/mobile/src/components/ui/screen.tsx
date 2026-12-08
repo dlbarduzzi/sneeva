@@ -18,7 +18,7 @@ function Screen({
 }: ScreenProps) {
   return (
     <ScrollView
-      className={cn("flex-1 bg-neutral-100", className)}
+      className={cn("flex-1 bg-background", className)}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerClassName={cn(
         "gap-6 px-4 pt-2 pb-4",
