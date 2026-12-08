@@ -93,8 +93,7 @@ export default function SignInScreen() {
       </View>
       <View className="gap-3">
         <Button
-          size="lg"
-          variant="secondary"
+          variant="outline"
           disabled={isPending}
           onPress={async () => signIn("google")}
         >
@@ -105,8 +104,7 @@ export default function SignInScreen() {
           <Text className="text-base">Continue with Google</Text>
         </Button>
         <Button
-          size="lg"
-          variant="secondary"
+          variant="outline"
           disabled={isPending}
           onPress={async () => signIn("apple")}
         >

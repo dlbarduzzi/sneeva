@@ -1,20 +1,42 @@
+import type { VariantProps } from "class-variance-authority"
 import type { ComponentProps } from "react"
 
-import { cn } from "cn"
 import { createContext, use } from "react"
-import { Text as NativeText } from "react-native"
+import { Text as PrimitiveText } from "react-native"
+
+import { cn } from "cn"
+import { cva } from "class-variance-authority"
+import { Slot } from "@rn-primitives/slot"
+
+const textVariants = cva("font-sans font-normal text-base", {
+  variants: {
+    variant: {
+      default: "text-neutral-900",
+      secondary: "text-neutral-500",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+})
 
 const TextClassContext = createContext<string | undefined>(undefined)
 
-function Text({ className, ...props }: ComponentProps<typeof NativeText>) {
-  const contextClassName = use(TextClassContext)
+type TextProps = ComponentProps<typeof PrimitiveText>
+  & VariantProps<typeof textVariants>
+  & { asChild?: boolean }
+
+function Text({
+  variant,
+  asChild,
+  className,
+  ...props
+}: TextProps) {
+  const textClass = use(TextClassContext)
+  const Component = asChild ? Slot : PrimitiveText
   return (
-    <NativeText
-      className={cn(
-        "font-sans text-base text-foreground",
-        contextClassName,
-        className,
-      )}
+    <Component
+      className={cn(textVariants({ variant }), textClass, className)}
       {...props}
     />
   )
