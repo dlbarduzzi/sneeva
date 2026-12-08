@@ -1,30 +1,24 @@
 import type { VariantProps } from "class-variance-authority"
-import type { ComponentProps } from "react"
-import type { StyleProp, ViewStyle } from "react-native"
+import type { ComponentProps, ReactNode } from "react"
 
 import { cn } from "cn"
 import { cva } from "class-variance-authority"
-import { Pressable } from "react-native"
 
+import { Pressable } from "react-native"
 import { TextClassContext } from "@/components/ui/text"
 
 const buttonVariants = cva(
-  "shrink-0 flex-row items-center justify-center gap-2 rounded-lg border border-transparent",
+  `group flex-row items-center justify-center gap-2
+  shrink-0 rounded-xl border border-transparent shadow-none
+  active:opacity-70`,
   {
     variants: {
       variant: {
-        default: "bg-primary active:opacity-80",
-        secondary: "bg-secondary active:opacity-80",
-        destructive: "bg-destructive active:opacity-80",
-        outline: "border-input bg-background active:bg-accent",
-        ghost: "active:bg-accent",
-        link: "active:opacity-60",
+        default: "bg-blue-600",
+        outline: "bg-transparent border-neutral-300",
       },
       size: {
-        default: "min-h-11 px-4 py-2",
-        sm: "min-h-9 gap-1.5 rounded-md px-3 py-1.5",
-        lg: "min-h-12 px-6 py-2.5",
-        icon: "size-11",
+        default: "min-h-11 px-4 py-3",
       },
     },
     defaultVariants: {
@@ -37,18 +31,11 @@ const buttonVariants = cva(
 const buttonTextVariants = cva("font-medium", {
   variants: {
     variant: {
-      default: "text-primary-foreground",
-      secondary: "text-secondary-foreground",
-      destructive: "text-destructive-foreground",
-      outline: "text-foreground",
-      ghost: "text-foreground",
-      link: "text-primary",
+      default: "text-white",
+      outline: "text-neutral-900",
     },
     size: {
       default: "text-base",
-      sm: "text-sm",
-      lg: "text-lg",
-      icon: "text-base",
     },
   },
   defaultVariants: {
@@ -57,43 +44,33 @@ const buttonTextVariants = cva("font-medium", {
   },
 })
 
-// `style` is narrowed to a plain style: NativeWind merges it with className,
-// which a function style ((state) => style) would bypass.
-type ButtonProps = Omit<ComponentProps<typeof Pressable>, "style">
+type ButtonProps = Omit<ComponentProps<typeof Pressable>, "children" | "style">
   & VariantProps<typeof buttonVariants>
-  & { style?: StyleProp<ViewStyle> }
-
-// `sm` is 36pt tall; extend its hit area to the 44pt minimum.
-const SM_HIT_SLOP = 4
+  & { children?: ReactNode }
 
 function Button({
-  variant,
   size,
+  variant,
   className,
-  disabled,
-  hitSlop,
+  children,
   ...props
 }: ButtonProps) {
+  const textClass = buttonTextVariants({ size, variant })
   return (
-    <TextClassContext value={buttonTextVariants({ variant, size })}>
+    <TextClassContext value={textClass}>
       <Pressable
         role="button"
-        disabled={disabled}
-        hitSlop={hitSlop ?? (size === "sm" ? SM_HIT_SLOP : undefined)}
         className={cn(
-          buttonVariants({ variant, size }),
-          disabled && "opacity-50",
+          buttonVariants({ size, variant }),
+          props.disabled && "opacity-50",
           className,
         )}
         {...props}
-      />
+      >
+        {children}
+      </Pressable>
     </TextClassContext>
   )
 }
 
-export {
-  Button,
-  type ButtonProps,
-  buttonTextVariants,
-  buttonVariants,
-}
+export { Button }
