@@ -1,7 +1,4 @@
-import type {
-  MockAnswer,
-  MockQuestion,
-} from "@/features/assessment/mock/questions"
+import type { Answer, AssessmentView, QuestionStep } from "@/features/assessment/types"
 
 import Animated, { FadeIn } from "react-native-reanimated"
 
@@ -9,85 +6,160 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { BackHandler, ScrollView, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { router, Stack, useLocalSearchParams } from "expo-router"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Progress } from "@/components/ui/progress"
 
+import { useTRPC } from "@/lib/trpc"
+import { getErrorCode } from "@/lib/api-error"
 import { PainScale } from "@/features/assessment/components/pain-scale"
 import { ChoiceOption } from "@/features/assessment/components/choice-option"
 import { HeaderBackButton } from "@/features/assessment/components/header-back-button"
-
+import { ErrorState, LoadingState, UpdateAppState } from "@/features/assessment/components/load-state"
 import {
-  findRedFlag,
-  getMockAssessment,
-  getNextQuestionId,
-  MOCK_MAX_STEPS,
-  MOCK_SUBMIT_DELAY_MS,
-  toggleMultiChoice,
-} from "@/features/assessment/mock/questions"
+  isAnswered,
+  isKnownQuestionType,
+  isOptionSelected,
+  nextChoiceAnswer,
+} from "@/features/assessment/answer"
 
-import { saveMockSession } from "@/features/assessment/mock/session"
-
-function isAnswered(
-  answer: MockAnswer | undefined,
-): answer is MockAnswer {
-  return Array.isArray(answer) ? answer.length > 0 : answer !== undefined
+function showResult(id: string) {
+  router.replace({ pathname: "/assessment/[id]/result", params: { id } })
 }
 
-function isOptionSelected(
-  answer: MockAnswer | undefined,
-  optionId: string,
-): boolean {
-  return Array.isArray(answer) ? answer.includes(optionId) : answer === optionId
-}
-
-function nextAnswer(
-  question: MockQuestion,
-  answer: MockAnswer | undefined,
-  optionId: string,
-): MockAnswer {
-  if (question.type === "multi_choice") {
-    return toggleMultiChoice(
-      question,
-      Array.isArray(answer) ? answer : [],
-      optionId,
-    )
+function QuestionBody({
+  step,
+  answer,
+  disabled,
+  onChange,
+}: {
+  step: QuestionStep
+  answer: Answer | null
+  disabled: boolean
+  onChange: (answer: Answer) => void
+}) {
+  const { question } = step
+  switch (question.type) {
+    case "yes_no":
+      return (
+        <View role="radiogroup" aria-label={question.prompt} className="flex-row gap-3">
+          {([true, false] as const).map(option => (
+            <ChoiceOption
+              key={String(option)}
+              label={option ? "Yes" : "No"}
+              selected={answer === option}
+              disabled={disabled}
+              className="flex-1"
+              labelClassName="text-center"
+              onPress={() => onChange(option)}
+            />
+          ))}
+        </View>
+      )
+    case "pain_scale":
+      return (
+        <PainScale
+          value={typeof answer === "number" ? answer : undefined}
+          disabled={disabled}
+          onValueChange={onChange}
+        />
+      )
+    case "single_choice":
+    case "multi_choice":
+      return (
+        <View
+          role={question.type === "multi_choice" ? "group" : "radiogroup"}
+          aria-label={question.prompt}
+          className="gap-3"
+        >
+          {question.options.map(option => (
+            <ChoiceOption
+              key={option.id}
+              label={option.label}
+              selected={isOptionSelected(answer, option.id)}
+              multiple={question.type === "multi_choice"}
+              disabled={disabled}
+              onPress={() => onChange(nextChoiceAnswer(question, answer, option.id))}
+            />
+          ))}
+        </View>
+      )
   }
-  return optionId
 }
 
 export default function AssessmentQuestionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-
   const insets = useSafeAreaInsets()
-  const assessment = getMockAssessment(id)
+  const trpc = useTRPC()
+  const queryClient = useQueryClient()
 
-  const [history, setHistory] = useState<string[]>([assessment.startQuestionId])
+  const current = useQuery({ ...trpc.assessment.get.queryOptions({ id }), staleTime: 0, gcTime: 0 })
+  const [shown, setShown] = useState<AssessmentView | null>(null)
+  const [draft, setDraft] = useState<{ questionId: string, answer: Answer } | null>(null)
 
-  const [answers, setAnswers] = useState<Record<string, MockAnswer>>({})
-  const [isSaving, setIsSaving] = useState(false)
+  const view = shown ?? current.data
+  const step = view?.step
 
-  const questionId = history.at(-1)
+  function show(next: AssessmentView) {
+    setShown(next)
+    setDraft(null)
+    void queryClient.invalidateQueries({ queryKey: trpc.assessment.list.queryKey() })
+    if (next.step.kind !== "question") {
+      showResult(id)
+    }
+  }
 
-  const question = questionId !== undefined
-    ? assessment.questions[questionId] : undefined
+  function resync() {
+    setShown(null)
+    setDraft(null)
+    void current.refetch()
+  }
 
-  const answer = questionId !== undefined ? answers[questionId] : undefined
-  const progress = (history.length / MOCK_MAX_STEPS) * 100
+  const submit = useMutation(trpc.assessment.answer.mutationOptions({
+    onSuccess: show,
+    onError: (error) => {
+      if (getErrorCode(error) === "CONFLICT") {
+        resync()
+      }
+    },
+  }))
+
+  const back = useMutation({
+    mutationFn: async (questionId: string) =>
+      queryClient.fetchQuery({ ...trpc.assessment.back.queryOptions({ id, questionId }), staleTime: 0 }),
+    onSuccess: show,
+    onError: (error) => {
+      if (getErrorCode(error) === "CONFLICT") {
+        resync()
+      }
+    },
+  })
+
+  const isBusy = submit.isPending || back.isPending
+  const failed = (submit.isError && getErrorCode(submit.error) !== "CONFLICT")
+    || (back.isError && getErrorCode(back.error) !== "CONFLICT")
+
+  useEffect(() => {
+    if (step !== undefined && step.kind !== "question") {
+      showResult(id)
+    }
+  }, [id, step])
 
   const goBack = useCallback(() => {
-    if (isSaving) {
+    if (isBusy) {
       return
     }
-    if (history.length > 1) {
-      setHistory(h => h.slice(0, -1))
+    if (step?.kind === "question" && step.canGoBack) {
+      submit.reset()
+      back.mutate(step.question.id)
     }
     else {
       router.back()
     }
-  }, [history.length, isSaving])
+  }, [back, isBusy, step, submit])
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -97,51 +169,58 @@ export default function AssessmentQuestionScreen() {
     return () => subscription.remove()
   }, [goBack])
 
-  async function handleContinue() {
-    if (!question || !isAnswered(answer) || isSaving) {
-      return
-    }
+  const headerLeft = () => (
+    <HeaderBackButton
+      label={step?.kind === "question" && step.canGoBack ? "Previous question" : "Back"}
+      onPress={goBack}
+    />
+  )
 
-    setIsSaving(true)
-    await new Promise(resolve => setTimeout(resolve, MOCK_SUBMIT_DELAY_MS))
-    setIsSaving(false)
-
-    const redFlag = findRedFlag(question, answer)
-
-    if (redFlag !== undefined) {
-      router.replace({
-        pathname: "/assessment/[id]/result",
-        params: { id, redFlag: redFlag.id },
-      })
-      return
-    }
-
-    const nextId = getNextQuestionId(question, answer)
-
-    if (nextId !== undefined) {
-      setHistory(h => [...h, nextId])
-    }
-    else {
-      const finalAnswers = { ...answers, [question.id]: answer }
-      saveMockSession(id, {
-        answers: history.flatMap((questionId) => {
-          const value = finalAnswers[questionId]
-          return value === undefined ? [] : [{ questionId, answer: value }]
-        }),
-      })
-      router.push({ pathname: "/assessment/[id]/result", params: { id } })
-    }
+  if (current.isPending && shown === null) {
+    return (
+      <>
+        <Stack.Screen options={{ headerBackVisible: false, headerLeft }} />
+        <LoadingState />
+      </>
+    )
   }
 
-  if (!question) {
+  if (current.isError && shown === null) {
+    const notFound = getErrorCode(current.error) === "NOT_FOUND"
     return (
-      <View className="flex-1 items-center justify-center bg-background px-5">
-        <Stack.Screen options={{ title: "Assessment" }} />
-        <Text className="text-center text-muted-foreground">
-          This assessment could not be found.
-        </Text>
-      </View>
+      <>
+        <Stack.Screen options={{ headerBackVisible: false, headerLeft }} />
+        {notFound
+          ? <ErrorState title="Assessment not found" message="It may have been deleted." />
+          : <ErrorState onRetry={() => void current.refetch()} />}
+      </>
     )
+  }
+
+  if (view === undefined || step?.kind !== "question") {
+    return <LoadingState />
+  }
+
+  if (!isKnownQuestionType(step.question)) {
+    return (
+      <>
+        <Stack.Screen options={{ headerBackVisible: false, headerLeft }} />
+        <UpdateAppState />
+      </>
+    )
+  }
+
+  const { question } = step
+  const answer = draft?.questionId === question.id ? draft.answer : step.answer
+  const { answered, estimatedTotal } = view.progress
+  const progress = estimatedTotal > 0 ? ((answered + 1) / estimatedTotal) * 100 : 0
+
+  function handleContinue() {
+    if (!isAnswered(answer) || isBusy) {
+      return
+    }
+    back.reset()
+    submit.mutate({ id, questionId: question.id, value: answer })
   }
 
   return (
@@ -149,16 +228,11 @@ export default function AssessmentQuestionScreen() {
       <Stack.Screen
         options={{
           headerBackVisible: false,
-          headerLeft: () => (
-            <HeaderBackButton
-              label={history.length > 1 ? "Previous question" : "Back"}
-              onPress={goBack}
-            />
-          ),
+          headerLeft,
           headerTitle: () => (
             <Progress
               value={progress}
-              aria-label={`Question ${history.length}`}
+              aria-label={`Question ${answered + 1}`}
               className="h-1.5 w-40"
             />
           ),
@@ -170,10 +244,7 @@ export default function AssessmentQuestionScreen() {
         contentContainerClassName="gap-8 px-5 pt-4 pb-6"
         contentInsetAdjustmentBehavior="automatic"
       >
-        <Animated.View
-          entering={FadeIn.duration(200)}
-          className="gap-8"
-        >
+        <Animated.View entering={FadeIn.duration(200)} className="gap-8">
           <View className="gap-2">
             <Text
               role="heading"
@@ -181,73 +252,36 @@ export default function AssessmentQuestionScreen() {
             >
               {question.prompt}
             </Text>
-            {question.help !== undefined ? (
-              <Text className="text-muted-foreground">
-                {question.help}
-              </Text>
+            {question.help !== null ? (
+              <Text className="text-muted-foreground">{question.help}</Text>
             ) : null}
           </View>
-          {question.type === "yes_no" ? (
-            <View
-              role="radiogroup"
-              aria-label={question.prompt}
-              className="flex-row gap-3"
-            >
-              {([true, false] as const).map(option => (
-                <ChoiceOption
-                  key={String(option)}
-                  label={option ? "Yes" : "No"}
-                  selected={answer === option}
-                  disabled={isSaving}
-                  className="flex-1"
-                  labelClassName="text-center"
-                  onPress={() => setAnswers(a => ({ ...a, [question.id]: option }))}
-                />
-              ))}
-            </View>
-          ) : question.type === "pain_scale" ? (
-            <PainScale
-              value={typeof answer === "number" ? answer : undefined}
-              disabled={isSaving}
-              onValueChange={value => setAnswers(a => ({ ...a, [question.id]: value }))}
-            />
-          ) : (
-            <View
-              role={question.type === "multi_choice" ? "group" : "radiogroup"}
-              aria-label={question.prompt}
-              className="gap-3"
-            >
-              {question.options.map(option => (
-                <ChoiceOption
-                  key={option.id}
-                  label={option.label}
-                  selected={isOptionSelected(answer, option.id)}
-                  multiple={question.type === "multi_choice"}
-                  disabled={isSaving}
-                  onPress={() => setAnswers(a => ({
-                    ...a,
-                    [question.id]: nextAnswer(question, a[question.id], option.id),
-                  }))}
-                />
-              ))}
-            </View>
-          )}
+          <QuestionBody
+            step={step}
+            answer={answer}
+            disabled={isBusy}
+            onChange={next => setDraft({ questionId: question.id, answer: next })}
+          />
         </Animated.View>
       </ScrollView>
       <View
-        className="border-t border-border bg-background px-5 pt-3"
+        className="gap-3 border-t border-border bg-background px-5 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
+        {failed ? (
+          <Text aria-live="polite" className="text-center text-sm text-destructive">
+            Couldn't save. Check your connection and try again.
+          </Text>
+        ) : null}
         <Button
           size="lg"
-          disabled={!isAnswered(answer)}
-          aria-busy={isSaving}
-          onPress={() => void handleContinue()}
+          disabled={!isAnswered(answer) || isBusy}
+          aria-busy={submit.isPending}
+          onPress={handleContinue}
         >
-          {isSaving
+          {submit.isPending
             ? <Spinner aria-label="Saving" />
-            : <Text>Continue</Text>
-          }
+            : <Text>Continue</Text>}
         </Button>
       </View>
     </View>

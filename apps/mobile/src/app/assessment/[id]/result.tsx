@@ -1,7 +1,8 @@
-import type { MockRedFlag } from "@/features/assessment/mock/questions"
+import type { AssessmentResult, Referral } from "@/features/assessment/types"
 
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Fragment, useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import { BackHandler, Linking, ScrollView, View } from "react-native"
 
@@ -16,24 +17,16 @@ import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
 import { ListRow, ListSection } from "@/components/ui/list"
 
-import { mockRegions } from "@/features/assessment/mock/regions"
-import { getMockModules } from "@/features/assessment/mock/modules"
-import { getMockSession } from "@/features/assessment/mock/session"
+import { useTRPC } from "@/lib/trpc"
+import { getErrorCode } from "@/lib/api-error"
 import { HeaderBackButton } from "@/features/assessment/components/header-back-button"
-
-import {
-  formatAnswer,
-  getMockAssessment,
-  getMockRedFlag,
-} from "@/features/assessment/mock/questions"
+import { ErrorState, LoadingState } from "@/features/assessment/components/load-state"
 
 function goHome() {
   router.dismissTo("/")
 }
 
-function RedFlagResult({ redFlag }: { redFlag: MockRedFlag }) {
-  const isEmergency = redFlag.urgency === "emergency"
-
+function useBackGoesHome() {
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       goHome()
@@ -41,6 +34,11 @@ function RedFlagResult({ redFlag }: { redFlag: MockRedFlag }) {
     })
     return () => subscription.remove()
   }, [])
+}
+
+function RedFlagResult({ redFlag }: { redFlag: Referral }) {
+  const isEmergency = redFlag.urgency === "emergency"
+  useBackGoesHome()
 
   return (
     <Fragment>
@@ -89,21 +87,21 @@ function RedFlagResult({ redFlag }: { redFlag: MockRedFlag }) {
   )
 }
 
-function SummaryResult({ id }: { id: string }) {
-  const insets = useSafeAreaInsets()
-  const session = getMockSession(id)
-  const answers = session.answers ?? []
+type CompletedResult = Extract<AssessmentResult, { status: "completed" }>
 
-  const region = mockRegions.find(r => r.id === session.regionId)
-  const modules = getMockModules(answers)
-  const assessment = getMockAssessment(id)
+function SummaryResult({ result }: { result: CompletedResult }) {
+  const insets = useSafeAreaInsets()
+  const { summary, modules } = result
+  useBackGoesHome()
 
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
+          gestureEnabled: false,
+          headerBackVisible: false,
           headerLeft: () => (
-            <HeaderBackButton label="Back" onPress={() => router.back()} />
+            <HeaderBackButton label="Back to home" onPress={goHome} />
           ),
         }}
       />
@@ -146,24 +144,12 @@ function SummaryResult({ id }: { id: string }) {
             Your answers
           </Text>
           <ListSection>
-            {region ? (
-              <ListRow className="gap-0.5">
-                <Text className="text-sm text-muted-foreground">Main pain area</Text>
-                <Text className="font-medium">{region.label}</Text>
+            {summary.map(item => (
+              <ListRow key={item.id} className="gap-0.5">
+                <Text className="text-sm text-muted-foreground">{item.label}</Text>
+                <Text className="font-medium">{item.value}</Text>
               </ListRow>
-            ) : null}
-            {answers.map(({ questionId, answer }) => {
-              const question = assessment.questions[questionId]
-              if (!question) {
-                return null
-              }
-              return (
-                <ListRow key={questionId} className="gap-0.5">
-                  <Text className="text-sm text-muted-foreground">{question.prompt}</Text>
-                  <Text className="font-medium">{formatAnswer(question, answer)}</Text>
-                </ListRow>
-              )
-            })}
+            ))}
           </ListSection>
         </View>
         <Text className="px-1 text-sm text-muted-foreground">
@@ -197,16 +183,45 @@ function SummaryResult({ id }: { id: string }) {
 
 export default function AssessmentResultScreen() {
   const insets = useSafeAreaInsets()
+  const trpc = useTRPC()
+  const { id } = useLocalSearchParams<{ id: string }>()
 
-  const { id, redFlag: redFlagId } = useLocalSearchParams<{
-    id: string
-    redFlag?: string
-  }>()
+  const result = useQuery({ ...trpc.assessment.result.queryOptions({ id }), staleTime: 0 })
+  const homeHeader = (
+    <Stack.Screen
+      options={{
+        gestureEnabled: false,
+        headerBackVisible: false,
+        headerLeft: () => <HeaderBackButton label="Back to home" onPress={goHome} />,
+      }}
+    />
+  )
 
-  const redFlag = redFlagId !== undefined ? getMockRedFlag(redFlagId) : undefined
+  if (result.isPending) {
+    return (
+      <>
+        {homeHeader}
+        <LoadingState />
+      </>
+    )
+  }
 
-  if (!redFlag) {
-    return <SummaryResult id={id} />
+  if (result.isError) {
+    const code = getErrorCode(result.error)
+    return (
+      <>
+        {homeHeader}
+        {code === "NOT_FOUND"
+          ? <ErrorState title="Assessment not found" message="It may have been deleted." />
+          : code === "CONFLICT"
+            ? <ErrorState title="Not finished yet" message="Finish the questions to see your summary." />
+            : <ErrorState onRetry={() => void result.refetch()} />}
+      </>
+    )
+  }
+
+  if (result.data.status === "completed") {
+    return <SummaryResult result={result.data} />
   }
 
   return (
@@ -217,7 +232,7 @@ export default function AssessmentResultScreen() {
         paddingBottom: insets.bottom + 12,
       }}
     >
-      <RedFlagResult redFlag={redFlag} />
+      <RedFlagResult redFlag={result.data.referral} />
     </View>
   )
 }

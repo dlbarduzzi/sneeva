@@ -1,9 +1,10 @@
 import type { Href } from "expo-router"
-import type { MockAssessmentSummary } from "@/features/assessment/mock/dashboard"
+import type { AssessmentListItem } from "@/features/assessment/types"
 
 import { cn } from "cn"
-import { Link, router } from "expo-router"
-import { useEffect, useState } from "react"
+import { Link, router, useFocusEffect } from "expo-router"
+import { useCallback, useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { AppState, Pressable, View } from "react-native"
 import { IconBodyScan, IconChevronRight } from "@tabler/icons-react-native"
 
@@ -21,43 +22,35 @@ import { Screen } from "@/components/ui/screen"
 import { Progress } from "@/components/ui/progress"
 import { ListSection } from "@/components/ui/list"
 
-import { mockRegions } from "@/features/assessment/mock/regions"
-import { MOCK_MAX_STEPS } from "@/features/assessment/mock/questions"
-
-import {
-  formatShortDate,
-  getMockDashboard,
-  useMockDashboardScenario,
-} from "@/features/assessment/mock/dashboard"
-
-function regionLabel(regionId: string): string {
-  return mockRegions.find(r => r.id === regionId)?.label ?? "Unknown area"
-}
+import { useTRPC } from "@/lib/trpc"
+import { formatShortDate } from "@/features/assessment/answer"
+import { ErrorState, LoadingState } from "@/features/assessment/components/load-state"
 
 function startAssessment(): void {
   router.push("/assessment/new")
 }
 
-function InProgressCard({ assessment }: { assessment: MockAssessmentSummary }) {
-  const answered = assessment.answeredCount ?? 0
+function InProgressCard({ assessment }: { assessment: AssessmentListItem }) {
+  const answered = assessment.progress?.answered ?? 0
+  const total = Math.max(assessment.progress?.estimatedTotal ?? 0, answered)
   return (
     <Card>
       <CardHeader>
         <Text className="text-sm font-medium text-primary">
           In progress
         </Text>
-        <CardTitle>{regionLabel(assessment.regionId)}</CardTitle>
+        <CardTitle>{assessment.regionLabel}</CardTitle>
         <CardDescription>
           {`Started ${formatShortDate(assessment.startedAt)}`}
         </CardDescription>
       </CardHeader>
       <View className="gap-2">
         <Progress
-          value={(answered / MOCK_MAX_STEPS) * 100}
+          value={total > 0 ? (answered / total) * 100 : 0}
           aria-label="Assessment progress"
         />
         <Text className="text-sm text-muted-foreground">
-          {`${answered} of ${MOCK_MAX_STEPS} questions answered`}
+          {`${answered} of ${total} questions answered`}
         </Text>
       </View>
       <Button onPress={() => router.push(`/assessment/${assessment.id}`)}>
@@ -83,21 +76,16 @@ function StartCard() {
   )
 }
 
-function pastHref(assessment: MockAssessmentSummary): Href {
-  return {
-    pathname: "/assessment/[id]/result",
-    params: assessment.redFlagId === undefined
-      ? { id: assessment.id }
-      : { id: assessment.id, redFlag: assessment.redFlagId },
-  }
+function pastHref(assessment: AssessmentListItem): Href {
+  return { pathname: "/assessment/[id]/result", params: { id: assessment.id } }
 }
 
-function PastRow({ assessment }: { assessment: MockAssessmentSummary }) {
+function PastRow({ assessment }: { assessment: AssessmentListItem }) {
   const isFlagged = assessment.status === "red_flagged"
 
   const date = formatShortDate(assessment.finishedAt ?? assessment.startedAt)
   const status = isFlagged ? "Doctor visit advised" : "Completed"
-  const region = regionLabel(assessment.regionId)
+  const region = assessment.regionLabel
 
   return (
     <Link href={pastHref(assessment)} asChild>
@@ -192,13 +180,29 @@ function TodayHeader() {
 }
 
 export default function HomeScreen() {
-  const scenario = useMockDashboardScenario()
-  const { inProgress, past } = getMockDashboard(scenario)
-  const isEmpty = inProgress === undefined && past.length === 0
+  const trpc = useTRPC()
+  const list = useQuery(trpc.assessment.list.queryOptions())
+  const { refetch } = list
+
+  useFocusEffect(useCallback(() => {
+    void refetch()
+  }, [refetch]))
+
+  const items = list.data ?? []
+  const inProgress = items.find(a => a.status === "in_progress")
+  const past = items.filter(a => a.status !== "in_progress")
+  const isEmpty = items.length === 0
 
   return (
     <Screen title="Home" header={<TodayHeader />}>
-      {isEmpty ? (
+      {list.isPending ? (
+        <LoadingState />
+      ) : list.isError ? (
+        <ErrorState
+          message="Couldn't load your assessments. Check your connection and try again."
+          onRetry={() => void refetch()}
+        />
+      ) : isEmpty ? (
         <EmptyState />
       ) : (
         <>

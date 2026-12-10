@@ -40,6 +40,14 @@ Run `pnpm check` before declaring any task done.
 - `src/lib/env.ts` validates `EXPO_PUBLIC_API_URL` with plain Zod (not t3-env). Each developer sets it in `apps/mobile/.env.local`. The value is inlined at bundle time: restart Metro with `--clear` after changing it. It must be the same origin as the server's `BETTER_AUTH_URL` (see `packages/auth/AGENTS.md`).
 - Opening the dev client from the CLI: the build registers `sneeva://` (not `exp+sneeva://`), so open `sneeva://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081`.
 
+## Assessment screens
+
+- The server owns the flow (`assessment.*` procedures). Screens render the `step` the server returns and never branch on answers themselves. Types come from `RouterOutputs` via `src/features/assessment/types.ts`.
+- Region shapes and front/back placement live in the app (`body-figure.tsx`); names and availability come from `assessment.regions`.
+- `src/features/assessment/answer.ts` holds UI-only helpers (multi choice toggling with `exclusive` options, an `isKnownQuestionType` check). A question type the app doesn't know shows `UpdateAppState`, never a crash.
+- Question screen: `assessment.get` once (the first unanswered question, used for Resume), then each `answer`/`back` response replaces what's shown. `CONFLICT` means the screen is out of date: refetch `get`. A finished assessment `replace`s to `assessment/[id]/result`, which can't go back into the questions.
+- Every screen has loading and error/retry states (`load-state.tsx`); submit buttons are disabled while saving. Invalidate `assessment.list` after `start` and after answers so Home stays current (Home also refetches on focus).
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.

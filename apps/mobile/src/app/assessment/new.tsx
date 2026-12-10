@@ -2,6 +2,7 @@ import type { BodyView } from "@/features/assessment/components/body-figure"
 
 import { cn } from "cn"
 import { useState } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { IconMapPin } from "@tabler/icons-react-native"
 import { router, Stack } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
@@ -11,11 +12,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 
 import { BodyFigure } from "@/features/assessment/components/body-figure"
 import { ViewToggle } from "@/features/assessment/components/view-toggle"
-import { mockRegions } from "@/features/assessment/mock/regions"
-import { saveMockSession } from "@/features/assessment/mock/session"
+import { regionSchema } from "@sneeva/validators/assessment"
+
+import { useTRPC } from "@/lib/trpc"
+import { getErrorCode } from "@/lib/api-error"
+import { ErrorState, LoadingState } from "@/features/assessment/components/load-state"
 import { HeaderBackButton } from "@/features/assessment/components/header-back-button"
 
 const VIEW_OPTIONS: { value: BodyView, label: string }[] = [
@@ -33,24 +38,71 @@ export default function NewAssessmentScreen() {
   const insets = useSafeAreaInsets()
   const headerHeight = useHeaderHeight()
 
+  const trpc = useTRPC()
+  const queryClient = useQueryClient()
+
   const [view, setView] = useState<BodyView>("back")
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
 
-  const selected = mockRegions.find(r => r.id === selectedId)
+  const regionsQuery = useQuery(trpc.assessment.regions.queryOptions())
+  const start = useMutation(trpc.assessment.start.mutationOptions({
+    onSuccess: ({ id }) => {
+      void queryClient.invalidateQueries({ queryKey: trpc.assessment.list.queryKey() })
+      router.replace({ pathname: "/assessment/[id]", params: { id } })
+    },
+  }))
+
+  const regions = regionsQuery.data ?? []
+  const selected = regions.find(r => r.id === selectedId)
   const canContinue = selected?.available === true
+  const startError = start.isError
+    ? getErrorCode(start.error) === "PRECONDITION_FAILED"
+      ? "This area needs a newer version of the app. Update Sneeva to continue."
+      : "Couldn't start the assessment. Check your connection and try again."
+    : undefined
+
+  function handleContinue() {
+    const region = regionSchema.safeParse(selected?.id)
+    if (!canContinue || !region.success || start.isPending) {
+      return
+    }
+    start.mutate({ region: region.data })
+  }
+
+  const header = (
+    <Stack.Screen
+      options={{
+        headerLeft: () => (
+          <HeaderBackButton
+            label="Leave assessment"
+            onPress={() => router.back()}
+          />
+        ),
+      }}
+    />
+  )
+
+  if (regionsQuery.isPending) {
+    return (
+      <>
+        {header}
+        <LoadingState />
+      </>
+    )
+  }
+
+  if (regionsQuery.isError) {
+    return (
+      <>
+        {header}
+        <ErrorState onRetry={() => void regionsQuery.refetch()} />
+      </>
+    )
+  }
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <HeaderBackButton
-              label="Leave assessment"
-              onPress={() => router.back()}
-            />
-          ),
-        }}
-      />
+      {header}
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="never"
@@ -70,7 +122,7 @@ export default function NewAssessmentScreen() {
         </View>
         <BodyFigure
           view={view}
-          regions={mockRegions}
+          regions={regions}
           selectedId={selectedId}
           onSelect={setSelectedId}
           className="min-h-[320px] flex-1"
@@ -118,20 +170,24 @@ export default function NewAssessmentScreen() {
         </View>
       </ScrollView>
       <View
-        className="bg-background px-5 pt-3"
+        className="gap-3 bg-background px-5 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
+        {startError !== undefined ? (
+          <Text aria-live="polite" className="text-center text-sm text-destructive">
+            {startError}
+          </Text>
+        ) : null}
         <Button
           size="lg"
           disabled={!canContinue}
-          onPress={() => {
-            if (selectedId !== undefined) {
-              saveMockSession("demo", { regionId: selectedId })
-            }
-            router.push("/assessment/demo")
-          }}
+          aria-busy={start.isPending}
+          onPress={handleContinue}
         >
-          <Text>Continue</Text>
+          {start.isPending
+            ? <Spinner aria-label="Starting" />
+            : <Text>Continue</Text>
+          }
         </Button>
       </View>
     </View>
