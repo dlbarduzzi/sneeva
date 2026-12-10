@@ -16,10 +16,6 @@ export default function HomeLayout() {
           },
         }}
       />
-      <Stack.Screen
-        name="design-system"
-        options={{ title: "Design System" }}
-      />
     </Stack>
   )
 }

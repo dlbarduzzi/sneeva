@@ -16,6 +16,10 @@ export default function ProfileLayout() {
           },
         }}
       />
+      <Stack.Screen
+        name="design-system"
+        options={{ title: "Design System" }}
+      />
     </Stack>
   )
 }

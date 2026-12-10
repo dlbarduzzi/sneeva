@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import { cn } from "cn"
 import { ScrollView } from "react-native"
@@ -7,10 +7,12 @@ import { Text } from "@/components/ui/text"
 
 type ScreenProps = ComponentProps<typeof ScrollView> & {
   title: string
+  header?: ReactNode
 }
 
 function Screen({
   title,
+  header,
   children,
   className,
   contentContainerClassName,
@@ -26,12 +28,14 @@ function Screen({
       )}
       {...props}
     >
-      <Text
-        role="heading"
-        className="text-[34px] leading-[41px] font-bold"
-      >
-        {title}
-      </Text>
+      {header ?? (
+        <Text
+          role="heading"
+          className="text-[34px] leading-[41px] font-bold"
+        >
+          {title}
+        </Text>
+      )}
       {children}
     </ScrollView>
   )

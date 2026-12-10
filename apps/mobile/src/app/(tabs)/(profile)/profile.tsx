@@ -1,14 +1,69 @@
+import type { MockDashboardScenario } from "@/features/assessment/mock/dashboard"
+
 import Constants from "expo-constants"
 
 import { Image } from "expo-image"
-import { StyleSheet, View } from "react-native"
+import { Link } from "expo-router"
+import { IconChevronRight } from "@tabler/icons-react-native"
+import { Pressable, StyleSheet, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { Icon } from "@/components/ui/icon"
 import { Button } from "@/components/ui/button"
 import { Screen } from "@/components/ui/screen"
 import { ListRow, ListSection } from "@/components/ui/list"
 
+import { ApiStatus } from "@/components/api-status"
 import { useAuth } from "@/lib/auth"
+import { ViewToggle } from "@/features/assessment/components/view-toggle"
+
+import {
+  setMockDashboardScenario,
+  useMockDashboardScenario,
+} from "@/features/assessment/mock/dashboard"
+
+const SCENARIO_OPTIONS: { value: MockDashboardScenario, label: string }[] = [
+  { value: "sample", label: "Sample" },
+  { value: "empty", label: "Empty" },
+]
+
+function DeveloperSection() {
+  const scenario = useMockDashboardScenario()
+  return (
+    <View className="gap-4 pt-4">
+      <Text
+        role="heading"
+        className="px-4 text-sm text-muted-foreground"
+      >
+        Developer
+      </Text>
+      <ListSection>
+        <Link href="/design-system" asChild>
+          <Pressable
+            role="link"
+            className="-ml-4 min-h-11 flex-row items-center justify-between gap-4 bg-card px-4 py-3 active:bg-muted"
+          >
+            <Text>Design system</Text>
+            <Icon as={IconChevronRight} size={18} className="text-muted-foreground" />
+          </Pressable>
+        </Link>
+        <ListRow
+          accessible={false}
+          className="flex-row items-center justify-between gap-4"
+        >
+          <Text>Home data</Text>
+          <ViewToggle
+            label="Mock home data"
+            options={SCENARIO_OPTIONS}
+            value={scenario}
+            onValueChange={setMockDashboardScenario}
+          />
+        </ListRow>
+      </ListSection>
+      <ApiStatus />
+    </View>
+  )
+}
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth()
@@ -65,6 +120,7 @@ export default function ProfileScreen() {
       >
         <Text>Sign out</Text>
       </Button>
+      {__DEV__ && <DeveloperSection />}
     </Screen>
   )
 }
