@@ -22,6 +22,14 @@ const auth = betterAuth({
     },
   },
   trustedOrigins: [APP_SCHEME],
+  user: {
+    // Assessments and answers are removed by `on delete cascade` on user.id.
+    // No password with Google sign-in, so better-auth requires a fresh session
+    // (signed in within `session.freshAge`, 1 day) instead.
+    deleteUser: {
+      enabled: true,
+    },
+  },
   rateLimit: {
     storage: "database",
   },

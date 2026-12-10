@@ -18,7 +18,10 @@ type AuthContextValue = {
   isPending: boolean
   signIn: () => Promise<void>
   signOut: () => Promise<void>
+  deleteAccount: () => Promise<DeleteAccountResult>
 }
+
+type DeleteAccountResult = "deleted" | "needs_sign_in"
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
@@ -53,6 +56,18 @@ function AuthProvider({ children }: { children: ReactNode }) {
       // Drop cached data from the previous user.
       queryClient.clear()
     },
+    deleteAccount: async () => {
+      const { error } = await authClient.deleteUser()
+      if (error) {
+        // better-auth only deletes from a session signed in within the last day.
+        if (error.code === "SESSION_EXPIRED") {
+          return "needs_sign_in"
+        }
+        throw new Error(error.message ?? "Delete account failed")
+      }
+      queryClient.clear()
+      return "deleted"
+    },
   }), [user, isPending, queryClient])
 
   return <AuthContext value={value}>{children}</AuthContext>
@@ -66,4 +81,4 @@ function useAuth() {
   return context
 }
 
-export { AuthProvider, useAuth }
+export { AuthProvider, type DeleteAccountResult, useAuth }

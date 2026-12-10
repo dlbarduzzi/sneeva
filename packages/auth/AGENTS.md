@@ -14,6 +14,11 @@ better-auth server config. Mounted by `apps/server` at `/api/auth/*`; used by `@
 - Mobile stores the session cookie in SecureStore and sends it as a `Cookie` header on tRPC requests (`apps/mobile/src/lib/trpc.tsx`). `createTRPCContext` reads it with `auth.api.getSession({ headers })`.
 - better-auth has a single `name` field (no first/last name). IDs are UUIDs (`advanced.database.generateId: "uuid"`).
 
+## Account deletion
+
+- `user.deleteUser.enabled`. The app calls `authClient.deleteUser()` (`POST /api/auth/delete-user`); better-auth deletes sessions, accounts and the user, and `on delete cascade` on `user.id` removes everything else (assessments, answers).
+- With Google sign-in there's no password, so better-auth requires a **fresh session**: created within `session.freshAge` (default 1 day). Older sessions get `SESSION_EXPIRED`; the app then asks the user to sign in again and retries. Don't set `freshAge: 0` to skip this: it turns off the check for every sensitive endpoint.
+
 ## Gotchas
 
 - **`EXPO_PUBLIC_API_URL` (mobile) and `BETTER_AUTH_URL` (server) must be the same origin.** The signed state cookie is set on one and checked on the other; a mismatch fails with `state_mismatch`. On the iOS simulator use `http://localhost:3000` for both.
