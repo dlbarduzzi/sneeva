@@ -16,6 +16,7 @@ apps/
   mobile/       @sneeva/mobile       Expo app: tRPC client, better-auth Expo client
 packages/
   api/          @sneeva/api          tRPC routers, context, procedures
+  assessment/   @sneeva/assessment   Assessment content schema, content files, rules engine
   validators/   @sneeva/validators   Zod schemas shared by mobile and api
   db/           @sneeva/db           Drizzle schema, client, migrations
   auth/         @sneeva/auth         better-auth server config
@@ -29,15 +30,16 @@ tooling/
 
 ## Dependency rules
 
-| Package      | May import                                   | Must never import                |
-| ------------ | -------------------------------------------- | -------------------------------- |
-| `mobile`     | `validators`; `api` **types only**           | `db`, `auth`, `logger`, `server` |
-| `server`     | `api`, `auth`, `db`, `logger`, `validators`  | `mobile`                         |
-| `api`        | `validators`, `db`, `auth`                   | any app                          |
-| `auth`       | `db`, `logger`                               | `api`, any app                   |
-| `db`         | `logger`                                     | everything else                  |
-| `logger`     | nothing internal                             | everything else                  |
-| `validators` | `zod` only                                   | everything else                  |
+| Package      | May import                                  | Must never import                              |
+| ------------ | ------------------------------------------- | ---------------------------------------------- |
+| `mobile`     | `validators`; `api` **types only**          | `assessment`, `db`, `auth`, `logger`, `server` |
+| `server`     | `api`, `auth`, `db`, `logger`, `validators` | `mobile`                                       |
+| `api`        | `validators`, `assessment`, `db`, `auth`    | any app                                        |
+| `auth`       | `db`, `logger`                              | `api`, any app                                 |
+| `db`         | `logger`                                    | everything else                                |
+| `logger`     | nothing internal                            | everything else                                |
+| `validators` | `zod` only                                  | everything else                                |
+| `assessment` | `zod` only                                  | everything else                                |
 
 Mobile's ESLint (`ts/no-restricted-imports`) enforces its row. A runtime import from `@sneeva/api` would pull server code into the app bundle; that's what `validators` is for.
 
@@ -71,7 +73,7 @@ Mobile's ESLint (`ts/no-restricted-imports`) enforces its row. A runtime import 
 
 ## Tests
 
-Vitest is set up (`pnpm test`, `--passWithNoTests`). There are no permanent tests yet: write tests to verify a change, then delete them, unless the user asks to keep them.
+Vitest is set up (`pnpm test`, `--passWithNoTests`). Write tests to verify a change, then delete them, unless the user asks to keep them. Exception: `packages/assessment` keeps its tests permanently (rules engine and red flags; a regression there is a safety issue).
 
 ## CI and deployment
 

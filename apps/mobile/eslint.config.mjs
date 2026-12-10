@@ -35,6 +35,8 @@ export default config({
         },
         {
           group: [
+            "@sneeva/assessment",
+            "@sneeva/assessment/*",
             "@sneeva/db",
             "@sneeva/db/*",
             "@sneeva/auth",
@@ -44,7 +46,7 @@ export default config({
             "@sneeva/server",
             "@sneeva/server/*",
           ],
-          message: "Server-only package: not allowed in the mobile app.",
+          message: "Server-only package: not allowed in the mobile app (assessment content comes from the API).",
         },
       ],
     }],
