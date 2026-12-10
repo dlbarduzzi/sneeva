@@ -8,6 +8,7 @@
     "#src/*": "./src/*.ts"
   },
   "exports": {
+    "./assessment": "./src/assessment.ts",
     "./greeting": "./src/greeting.ts"
   },
   "scripts": {

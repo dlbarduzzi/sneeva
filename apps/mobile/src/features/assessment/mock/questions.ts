@@ -1,4 +1,4 @@
-import { describePain } from "@/features/assessment/pain"
+import { describePain } from "@sneeva/validators/assessment"
 
 // TEMPORARY (Assessment plan, Phase 0): mock content for the screen prototype.
 // Phase 6 replaces this folder with tRPC data and deletes it. Branching here is

@@ -12,7 +12,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers"
 
 import { Text } from "@/components/ui/text"
-import { describePain } from "@/features/assessment/pain"
+import { describePain } from "@sneeva/validators/assessment"
 
 const MIN = 0
 const MAX = 10
