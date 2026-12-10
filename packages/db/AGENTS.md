@@ -10,9 +10,11 @@ Drizzle ORM (`drizzle-orm` 0.x, `drizzle-kit`) on node-postgres (`pg`). Same dri
 
 ## Schema
 
-- One file per area in `src/schemas/` (`auth.ts`, `rate-limit.ts`); add new files to the re-exports in `src/schema.ts`.
+- One file per area in `src/schemas/` (`assessment.ts`, `auth.ts`, `rate-limit.ts`); add new files to the re-exports in `src/schema.ts`.
 - `casing: "snake_case"` in both the client and `drizzle.config.ts`: write camelCase in TS, get snake_case columns.
 - IDs are `uuid` with `gen_random_uuid()`. Timestamps are `timestamp(..., { withTimezone: true })` (`timestamptz`); plain `timestamp` is read as process-local time by node-postgres.
+- Every table owned by a user references `user.id` with `onDelete: "cascade"`, so deleting the account deletes the data.
+- `assessment`: at most one `in_progress` row per user and region (partial unique index). Check constraints tie `finishedAt` to a finished status and `redFlagId` to `red_flagged`, so set them in the same update as `status`. `assessment_answer.value` is the raw answer as `jsonb` (one row per question, primary key `(assessmentId, questionId)`); never log it.
 - `src/schemas/auth.ts` was generated once by the better-auth CLI and is now **maintained by hand**. New auth tables or columns (plugins, Apple sign-in) are written by hand to match what better-auth expects.
 
 ## Migrations

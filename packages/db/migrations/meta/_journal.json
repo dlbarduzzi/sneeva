@@ -15,6 +15,13 @@
       "when": 1796424418023,
       "tag": "0001_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796942177760,
+      "tag": "0002_assessment",
+      "breakpoints": true
     }
   ]
 }
