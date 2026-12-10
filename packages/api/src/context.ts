@@ -12,6 +12,7 @@ type Context = {
   db: Database
   headers: Headers
   session: Session | null
+  appVersion: string | null
 }
 
 async function createTRPCContext(opts: CreateContextOptions): Promise<Context> {
@@ -23,6 +24,7 @@ async function createTRPCContext(opts: CreateContextOptions): Promise<Context> {
     db,
     headers: opts.headers,
     session,
+    appVersion: opts.headers.get("x-app-version"),
   }
 }
 

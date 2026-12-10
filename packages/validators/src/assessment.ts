@@ -53,6 +53,13 @@ const submitAnswerSchema = z.object({
 
 type SubmitAnswerSchema = z.infer<typeof submitAnswerSchema>
 
+const goBackSchema = z.object({
+  id: z.uuid(),
+  questionId: contentIdSchema,
+})
+
+type GoBackSchema = z.infer<typeof goBackSchema>
+
 function describePain(value: number): string {
   if (value === 0) {
     return "No pain"
@@ -72,6 +79,8 @@ export {
   assessmentIdSchema,
   type AssessmentIdSchema,
   describePain,
+  goBackSchema,
+  type GoBackSchema,
   PAIN_MAX,
   PAIN_MIN,
   regionIds,

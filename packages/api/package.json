@@ -20,8 +20,10 @@
     "check": "pnpm typecheck && pnpm lint"
   },
   "dependencies": {
+    "@sneeva/assessment": "workspace:*",
     "@sneeva/auth": "workspace:*",
     "@sneeva/db": "workspace:*",
+    "@sneeva/logger": "workspace:*",
     "@sneeva/validators": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "@trpc/server": "catalog:",

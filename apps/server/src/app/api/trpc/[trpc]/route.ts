@@ -21,7 +21,8 @@ async function handler(req: Request): Promise<Response> {
         type,
         code: error.code,
         // Request input can contain personal data: only log it in development.
-        ...(env.NODE_ENV === "development" ? { input } : {}),
+        // Assessment answers are never logged.
+        ...(env.NODE_ENV === "development" && !path?.startsWith("assessment.") ? { input } : {}),
       }
 
       if (error.code === "INTERNAL_SERVER_ERROR") {

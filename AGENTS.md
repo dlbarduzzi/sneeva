@@ -30,16 +30,16 @@ tooling/
 
 ## Dependency rules
 
-| Package      | May import                                  | Must never import                              |
-| ------------ | ------------------------------------------- | ---------------------------------------------- |
-| `mobile`     | `validators`; `api` **types only**          | `assessment`, `db`, `auth`, `logger`, `server` |
-| `server`     | `api`, `auth`, `db`, `logger`, `validators` | `mobile`                                       |
-| `api`        | `validators`, `assessment`, `db`, `auth`    | any app                                        |
-| `auth`       | `db`, `logger`                              | `api`, any app                                 |
-| `db`         | `logger`                                    | everything else                                |
-| `logger`     | nothing internal                            | everything else                                |
-| `validators` | `zod` only                                  | everything else                                |
-| `assessment` | `zod` only                                  | everything else                                |
+| Package      | May import                                         | Must never import                              |
+| ------------ | -------------------------------------------------- | ---------------------------------------------- |
+| `mobile`     | `validators`; `api` **types only**                 | `assessment`, `db`, `auth`, `logger`, `server` |
+| `server`     | `api`, `auth`, `db`, `logger`, `validators`        | `mobile`                                       |
+| `api`        | `validators`, `assessment`, `db`, `auth`, `logger` | any app                                        |
+| `auth`       | `db`, `logger`                                     | `api`, any app                                 |
+| `db`         | `logger`                                           | everything else                                |
+| `logger`     | nothing internal                                   | everything else                                |
+| `validators` | `zod` only                                         | everything else                                |
+| `assessment` | `zod` only                                         | everything else                                |
 
 Mobile's ESLint (`ts/no-restricted-imports`) enforces its row. A runtime import from `@sneeva/api` would pull server code into the app bundle; that's what `validators` is for.
 

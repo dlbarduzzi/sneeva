@@ -496,12 +496,18 @@ importers:
 
   packages/api:
     dependencies:
+      '@sneeva/assessment':
+        specifier: workspace:*
+        version: link:../assessment
       '@sneeva/auth':
         specifier: workspace:*
         version: link:../auth
       '@sneeva/db':
         specifier: workspace:*
         version: link:../db
+      '@sneeva/logger':
+        specifier: workspace:*
+        version: link:../logger
       '@sneeva/validators':
         specifier: workspace:*
         version: link:../validators
