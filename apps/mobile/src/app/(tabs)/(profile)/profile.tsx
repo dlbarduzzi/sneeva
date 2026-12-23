@@ -24,13 +24,20 @@ function useDeleteAccount() {
     Alert.alert("Couldn't delete your account", "Check your connection and try again.")
   }
 
-  async function run(afterSignIn: boolean) {
+  async function run(userId: string, afterSignIn: boolean) {
     setIsDeleting(true)
     try {
       if (afterSignIn) {
         await signIn()
       }
-      const result = await deleteAccount()
+      const result = await deleteAccount(userId)
+      if (result === "different_user") {
+        Alert.alert(
+          "Your account wasn't deleted",
+          "You're signed in to a different account now. Sign in with the account you want to delete, then try again.",
+        )
+        return
+      }
       if (result === "needs_sign_in") {
         if (afterSignIn) {
           showFailure()
@@ -41,7 +48,7 @@ function useDeleteAccount() {
           "For your security, sign in again before you delete your account.",
           [
             { text: "Cancel", style: "cancel" },
-            { text: "Sign in", onPress: () => void run(true) },
+            { text: "Sign in", onPress: () => void run(userId, true) },
           ],
         )
       }
@@ -55,13 +62,13 @@ function useDeleteAccount() {
     }
   }
 
-  function confirmDelete() {
+  function confirmDelete(userId: string) {
     Alert.alert(
       "Delete your account?",
       "This permanently deletes your account and all your assessments. You can't undo this.",
       [
         { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: () => void run(false) },
+        { text: "Delete", style: "destructive", onPress: () => void run(userId, false) },
       ],
     )
   }
@@ -154,7 +161,7 @@ export default function ProfileScreen() {
         <Pressable
           role="button"
           disabled={isDeleting}
-          onPress={confirmDelete}
+          onPress={() => confirmDelete(user.id)}
           className="-ml-4 min-h-11 flex-row items-center justify-between gap-4 bg-card px-4 py-3 active:bg-muted"
         >
           <Text className="text-destructive">
