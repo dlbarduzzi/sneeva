@@ -195,6 +195,13 @@ describe("checkContent", () => {
     expect(errors).toContainEqual(expect.stringContaining(`duplicate module id "understand"`))
   })
 
+  it("rejects the same video twice in a module", () => {
+    const video = { file: "chair-stand-v1", title: "Chair stand" }
+    const body = { intro: "Intro", steps: ["Step"], videos: [video, video] }
+    const errors = checkContent(minimal({ modules: [{ id: "m", kind: "exercise", title: "M", body }] }))
+    expect(errors).toEqual([expect.stringContaining("duplicate video \"chair-stand-v1\"")])
+  })
+
   it("requires a fallback module rule and known modules", () => {
     const errors = checkContent(minimal({
       moduleRules: [{ when: { question: "a", op: "eq", value: true }, modules: ["m", "missing"] }],
@@ -221,6 +228,14 @@ describe("contentSetSchema", () => {
       }],
     })
     expect(contentSetSchema.safeParse(content).success).toBe(false)
+  })
+
+  it("rejects a video name with a path, an extension or no version", () => {
+    for (const file of ["../chair-v1", "chair-stand-v1.mp4", "chair-stand"]) {
+      const body = { intro: "Intro", steps: ["Step"], videos: [{ file, title: "Chair stand" }] }
+      const content = minimal({ modules: [{ id: "m", kind: "exercise", title: "M", body }] })
+      expect(contentSetSchema.safeParse(content).success).toBe(false)
+    }
   })
 
   it("rejects a bad minAppVersion", () => {

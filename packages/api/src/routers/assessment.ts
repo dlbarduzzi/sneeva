@@ -68,6 +68,13 @@ type ListItem = {
   urgency: UrgencySchema | null
 }
 
+type VideoView = {
+  title: string
+  // Relative to the server's origin; the app also accepts a full URL, so clips can move to a CDN.
+  // Null until the clip is ready.
+  url: string | null
+}
+
 type ModuleView = {
   id: string
   kind: ModuleSchema["kind"]
@@ -78,6 +85,7 @@ type ModuleView = {
     steps: string[]
     amount: string | null
     stopIf: string[]
+    videos: VideoView[]
   } | null
 }
 
@@ -119,7 +127,16 @@ function moduleView(module: ModuleSchema): ModuleView {
     title,
     body: body === undefined
       ? null
-      : { intro: body.intro, steps: body.steps, amount: body.amount ?? null, stopIf: body.stopIf ?? [] },
+      : {
+          intro: body.intro,
+          steps: body.steps,
+          amount: body.amount ?? null,
+          stopIf: body.stopIf ?? [],
+          videos: (body.videos ?? []).map(({ file, title }) => ({
+            title,
+            url: file === undefined ? null : `/exercises/${file}.mp4`,
+          })),
+        },
   }
 }
 

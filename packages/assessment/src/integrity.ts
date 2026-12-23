@@ -217,6 +217,10 @@ function checkContent(content: ContentSetSchema): string[] {
 
   const moduleIds = content.modules.map(m => m.id)
   findDuplicates(moduleIds).forEach(id => errors.push(`${name}: duplicate module id "${id}"`))
+  content.modules.forEach((module) => {
+    findDuplicates((module.body?.videos ?? []).flatMap(v => v.file ?? [])).forEach(file =>
+      errors.push(`${name}, module "${module.id}": duplicate video "${file}"`))
+  })
   if (!content.moduleRules.some(r => r.when === undefined)) {
     errors.push(`${name}: needs a fallback module rule (one without "when")`)
   }

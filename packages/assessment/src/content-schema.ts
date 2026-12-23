@@ -97,6 +97,17 @@ const redFlagSchema = z.strictObject({
 
 type RedFlagSchema = z.infer<typeof redFlagSchema>
 
+const videoSchema = z.strictObject({
+  // Name of the clip without its extension; the app shows a placeholder until it's set.
+  // A new take gets a new version, because apps cache clips.
+  file: z.string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*-v\d+$/, "Use lowercase words and a version, like chair-stand-v1")
+    .optional(),
+  title: z.string().min(1),
+})
+
+type VideoSchema = z.infer<typeof videoSchema>
+
 const moduleSchema = z.strictObject({
   id: idSchema,
   kind: z.enum(["education", "exercise"]),
@@ -105,6 +116,7 @@ const moduleSchema = z.strictObject({
     intro: z.string().min(1),
     steps: z.array(z.string().min(1)).min(1),
     amount: z.string().min(1).optional(),
+    videos: z.array(videoSchema).min(1).optional(),
     stopIf: z.array(z.string().min(1)).min(1).optional(),
   }).optional(),
 })
@@ -172,4 +184,5 @@ export {
   type RedFlagSchema,
   type SafetyNetSchema,
   type UrgencySchema,
+  type VideoSchema,
 }

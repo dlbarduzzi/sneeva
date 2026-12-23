@@ -47,6 +47,7 @@ Run `pnpm check` before declaring any task done.
 - `src/features/assessment/answer.ts` holds UI-only helpers (multi choice toggling with `exclusive` options, an `isKnownQuestionType` check). A question type the app doesn't know shows `UpdateAppState`, never a crash.
 - Question screen: `assessment.get` once (the first unanswered question, used for Resume), then each `answer`/`back` response replaces what's shown. `CONFLICT` means the screen is out of date: refetch `get`. A finished assessment `replace`s to `assessment/[id]/result`, which can't go back into the questions.
 - Result screen order: follow-ups, exercises, reading, insights, when to get help, answers. Modules with a `body` open `assessment/[id]/module/[slug]`. The result's Android back handler is focus-only, so back from a module returns to the result.
+- `exercise-video.tsx` (`expo-video`): muted, looping, mixes with the user's music, keeps clips in the video cache. A module's only clip starts by itself unless Reduce Motion is on; several scroll sideways and wait for a tap. A clip without a `url` shows a "Video coming soon" placeholder. The written steps always stay, so a clip that fails to load never blocks an exercise.
 - Every screen has loading and error/retry states (`load-state.tsx`); submit buttons are disabled while saving. Invalidate `assessment.list` after `start` and after answers so Home stays current (Home also refetches on focus).
 
 ## Building with EAS

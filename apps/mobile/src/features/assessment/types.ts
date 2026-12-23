@@ -11,6 +11,7 @@ type AssessmentListItem = RouterOutputs["assessment"]["list"][number]
 type AssessmentResult = RouterOutputs["assessment"]["result"]
 type CompletedResult = Extract<AssessmentResult, { status: "completed" }>
 type AssessmentModule = CompletedResult["modules"][number]
+type ModuleVideo = NonNullable<AssessmentModule["body"]>["videos"][number]
 type ResultMessage = CompletedResult["messages"][number]
 type SafetyNet = NonNullable<CompletedResult["safetyNet"]>
 type Answer = AnswerValueSchema
@@ -23,6 +24,7 @@ export type {
   AssessmentView,
   ChoiceQuestion,
   CompletedResult,
+  ModuleVideo,
   Question,
   QuestionStep,
   Referral,

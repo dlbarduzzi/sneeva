@@ -8,6 +8,7 @@ import { ListRow, ListSection } from "@/components/ui/list"
 
 import { useTRPC } from "@/lib/trpc"
 import { BulletItem } from "@/features/assessment/components/bullet-item"
+import { ExerciseVideos } from "@/features/assessment/components/exercise-video"
 import { ErrorState, LoadingState } from "@/features/assessment/components/load-state"
 
 export default function ModuleScreen() {
@@ -33,7 +34,7 @@ export default function ModuleScreen() {
     return <ErrorState title="Module not found" message="It isn't part of this assessment's results." />
   }
 
-  const { intro, steps, amount, stopIf } = module.body
+  const { intro, steps, amount, stopIf, videos } = module.body
   const isExercise = module.kind === "exercise"
 
   return (
@@ -52,6 +53,7 @@ export default function ModuleScreen() {
         </Text>
         <Text className="text-muted-foreground">{intro}</Text>
       </View>
+      <ExerciseVideos videos={videos} />
       {amount !== null ? (
         <View className="gap-1 rounded-2xl bg-accent p-4">
           <Text role="heading" className="font-semibold text-accent-foreground">How much</Text>
