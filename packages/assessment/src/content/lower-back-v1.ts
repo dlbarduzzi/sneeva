@@ -13,7 +13,7 @@ const seeDoctorReferral = {
 
 const lowerBackV1 = {
   id: "lower_back",
-  region: "lower_back",
+  regions: ["lower_back"],
   version: 1,
   status: "draft",
   minAppVersion: "1.0.0",

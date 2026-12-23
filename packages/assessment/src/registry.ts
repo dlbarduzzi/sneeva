@@ -1,6 +1,9 @@
 import type { ContentSetSchema } from "#src/content-schema"
 
 import { lowerBackV1 } from "#src/content/lower-back-v1"
+import { kneeV1 } from "#src/content/knee-v1"
+import { lowerBackV2 } from "#src/content/lower-back-v2"
+import { neckV1 } from "#src/content/neck-v1"
 import { checkContent } from "#src/integrity"
 import { contentSetSchema } from "#src/content-schema"
 
@@ -31,7 +34,7 @@ function loadRegistry(raw: unknown[]): ContentSetSchema[] {
   return sets
 }
 
-const contentSets = loadRegistry([lowerBackV1])
+const contentSets = loadRegistry([lowerBackV1, lowerBackV2, neckV1, kneeV1])
 
 function parseVersion(value: string): Version | undefined {
   const match = /^(\d+)\.(\d+)\.(\d+)/.exec(value)
@@ -63,7 +66,7 @@ function resolveContent({ region, appVersion, allowDraft }: ResolveContentOption
     return undefined
   }
   return contentSets
-    .filter(s => s.region === region)
+    .filter(s => s.regions.includes(region))
     .filter(s => allowDraft || s.status === "approved")
     .filter((s) => {
       const minimum = parseVersion(s.minAppVersion)

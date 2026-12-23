@@ -29,6 +29,10 @@ export default function AssessmentLayout() {
         name="[id]/result"
         options={{ title: "" }}
       />
+      <Stack.Screen
+        name="[id]/module/[slug]"
+        options={{ title: "" }}
+      />
     </Stack>
   )
 }

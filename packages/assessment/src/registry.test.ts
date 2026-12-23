@@ -12,7 +12,7 @@ describe("resolveContent", () => {
       appVersion: "1.0.0",
       allowDraft: true,
     }))
-      .toMatchObject({ id: "lower_back", version: 1 })
+      .toMatchObject({ id: "lower_back", version: 2 })
     expect(resolveContent({
       region: "lower_back",
       appVersion: "1.0.0",
@@ -20,9 +20,20 @@ describe("resolveContent", () => {
     })).toBeUndefined()
   })
 
+  it("serves the same content for both knees", () => {
+    const resolve = (region: string) => resolveContent({ region, appVersion: "1.0.0", allowDraft: true })
+    expect(resolve("knee_left")).toMatchObject({ id: "knee", version: 1 })
+    expect(resolve("knee_right")).toBe(resolve("knee_left"))
+  })
+
+  const regions = ["lower_back", "neck", "knee_left", "knee_right"]
+  it.each(regions)("serves no unapproved content for %s in production", (region) => {
+    expect(resolveContent({ region, appVersion: "9.9.9", allowDraft: false })).toBeUndefined()
+  })
+
   it("returns nothing for an unknown region", () => {
     expect(resolveContent({
-      region: "neck",
+      region: "chest",
       appVersion: "9.9.9",
       allowDraft: true,
     })).toBeUndefined()

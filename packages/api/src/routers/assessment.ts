@@ -1,4 +1,12 @@
-import type { Answers, AnswerValue, ContentSetSchema } from "@sneeva/assessment/content-schema"
+import type {
+  Answers,
+  AnswerValue,
+  ContentSetSchema,
+  MessageSchema,
+  ModuleSchema,
+  SafetyNetSchema,
+  UrgencySchema,
+} from "@sneeva/assessment/content-schema"
 import type { Progress } from "@sneeva/assessment/engine"
 import type { Database } from "@sneeva/db/client"
 import type { AssessmentStatus, AssessmentView, ReferralView, SummaryItem } from "#src/assessment-view"
@@ -12,6 +20,7 @@ import { getContent, resolveContent } from "@sneeva/assessment/registry"
 import {
   buildResult,
   getActivePath,
+  getMessages,
   getNextStep,
   getProgress,
   getQuestion,
@@ -55,16 +64,33 @@ type ListItem = {
   startedAt: Date
   finishedAt: Date | null
   progress: Progress | null
+  // Set for red-flagged assessments only.
+  urgency: UrgencySchema | null
 }
 
 type ModuleView = {
   id: string
-  kind: "education" | "exercise"
+  kind: ModuleSchema["kind"]
   title: string
+  // Null for content written before modules had instructions.
+  body: {
+    intro: string
+    steps: string[]
+    amount: string | null
+    stopIf: string[]
+  } | null
 }
 
+type MessageView = Pick<MessageSchema, "id" | "kind" | "title" | "text">
+
 type ResultView =
-  | { status: "completed", summary: SummaryItem[], modules: ModuleView[] }
+  | {
+    status: "completed"
+    summary: SummaryItem[]
+    modules: ModuleView[]
+    messages: MessageView[]
+    safetyNet: SafetyNetSchema | null
+  }
   | { status: "red_flagged", referral: ReferralView }
 
 // A2: drafts are served everywhere except production.
@@ -83,6 +109,18 @@ function contentOf(row: AssessmentRow): ContentSetSchema {
     throw new Error(`Assessment content ${row.contentId} v${row.contentVersion} is not registered`)
   }
   return content
+}
+
+function moduleView(module: ModuleSchema): ModuleView {
+  const { id, kind, title, body } = module
+  return {
+    id,
+    kind,
+    title,
+    body: body === undefined
+      ? null
+      : { intro: body.intro, steps: body.steps, amount: body.amount ?? null, stopIf: body.stopIf ?? [] },
+  }
 }
 
 async function findOwned(
@@ -332,6 +370,7 @@ const assessmentRouter = router({
       startedAt: row.startedAt,
       finishedAt: row.finishedAt,
       progress: row.status === "in_progress" ? getProgress(contentOf(row), answers.get(row.id) ?? {}) : null,
+      urgency: row.status === "red_flagged" ? referralFor(contentOf(row), row.redFlagId).urgency : null,
     }))
   }),
 
@@ -349,9 +388,15 @@ const assessmentRouter = router({
       const answers = await loadAnswersFor(ctx.db, row.id)
       const modules = (row.moduleIds ?? []).flatMap((id) => {
         const found = content.modules.find(m => m.id === id)
-        return found === undefined ? [] : [{ id: found.id, kind: found.kind, title: found.title }]
+        return found === undefined ? [] : [moduleView(found)]
       })
-      return { status: "completed", summary: buildSummary(content, answers, row.region), modules }
+      return {
+        status: "completed",
+        summary: buildSummary(content, answers, row.region),
+        modules,
+        messages: getMessages(content, answers).map(({ id, kind, title, text }) => ({ id, kind, title, text })),
+        safetyNet: content.safetyNet ?? null,
+      }
     }),
 })
 

@@ -80,11 +80,17 @@ function pastHref(assessment: AssessmentListItem): Href {
   return { pathname: "/assessment/[id]/result", params: { id: assessment.id } }
 }
 
+const URGENCY_LABELS: Record<NonNullable<AssessmentListItem["urgency"]>, string> = {
+  emergency: "Emergency care advised",
+  same_day: "Same-day visit advised",
+  see_doctor: "Doctor visit advised",
+}
+
 function PastRow({ assessment }: { assessment: AssessmentListItem }) {
   const isFlagged = assessment.status === "red_flagged"
 
   const date = formatShortDate(assessment.finishedAt ?? assessment.startedAt)
-  const status = isFlagged ? "Doctor visit advised" : "Completed"
+  const status = isFlagged ? URGENCY_LABELS[assessment.urgency ?? "see_doctor"] : "Completed"
   const region = assessment.regionLabel
 
   return (

@@ -80,13 +80,18 @@ const questionSchema = z.discriminatedUnion("type", [
 
 type QuestionSchema = z.infer<typeof questionSchema>
 
+// Most urgent first: call 911, get seen today, see a doctor before exercising.
+const urgencySchema = z.enum(["emergency", "same_day", "see_doctor"])
+
+type UrgencySchema = z.infer<typeof urgencySchema>
+
 const redFlagSchema = z.strictObject({
   id: idSchema,
   when: conditionSchema,
   referral: z.strictObject({
     title: z.string().min(1),
     message: z.string().min(1),
-    urgency: z.enum(["emergency", "see_doctor"]),
+    urgency: urgencySchema,
   }),
 })
 
@@ -96,6 +101,12 @@ const moduleSchema = z.strictObject({
   id: idSchema,
   kind: z.enum(["education", "exercise"]),
   title: z.string().min(1),
+  body: z.strictObject({
+    intro: z.string().min(1),
+    steps: z.array(z.string().min(1)).min(1),
+    amount: z.string().min(1).optional(),
+    stopIf: z.array(z.string().min(1)).min(1).optional(),
+  }).optional(),
 })
 
 type ModuleSchema = z.infer<typeof moduleSchema>
@@ -105,17 +116,39 @@ const moduleRuleSchema = z.strictObject({
   modules: z.array(idSchema).min(1),
 })
 
+const messageSchema = z.strictObject({
+  id: idSchema,
+  when: conditionSchema.optional(),
+  kind: z.enum(["insight", "follow_up"]),
+  title: z.string().min(1),
+  text: z.string().min(1),
+})
+
+type MessageSchema = z.infer<typeof messageSchema>
+
+const safetyNetSchema = z.strictObject({
+  emergency: z.array(z.string().min(1)).min(1),
+  sameDay: z.array(z.string().min(1)).min(1),
+})
+
+type SafetyNetSchema = z.infer<typeof safetyNetSchema>
+
 const contentSetSchema = z.strictObject({
   id: idSchema,
-  region: idSchema,
+  regions: z.array(idSchema).min(1),
   version: z.int().positive(),
   status: z.enum(["draft", "approved"]),
   minAppVersion: z.string().regex(/^\d+\.\d+\.\d+$/, "Use MAJOR.MINOR.PATCH"),
   startQuestionId: idSchema,
+  // The last safety question. Until it is answered only `emergency` red flags stop the assessment,
+  // so a milder flag can't hide an emergency that hasn't been asked about yet.
+  screeningEndsAt: idSchema.optional(),
   questions: z.array(questionSchema).min(1),
   redFlags: z.array(redFlagSchema),
   modules: z.array(moduleSchema).min(1),
   moduleRules: z.array(moduleRuleSchema).min(1),
+  messages: z.array(messageSchema).optional(),
+  safetyNet: safetyNetSchema.optional(),
 })
 
 type ContentSetSchema = z.infer<typeof contentSetSchema>
@@ -132,8 +165,11 @@ export {
   conditionSchema,
   contentSetSchema,
   type ContentSetSchema,
+  type MessageSchema,
   type ModuleSchema,
   type QuestionSchema,
   questionSchema,
   type RedFlagSchema,
+  type SafetyNetSchema,
+  type UrgencySchema,
 }

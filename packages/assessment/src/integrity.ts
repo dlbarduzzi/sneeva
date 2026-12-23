@@ -6,6 +6,32 @@ function findDuplicates(ids: string[]): string[] {
   return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))]
 }
 
+function getQuestionIds(condition: ConditionSchema): string[] {
+  if ("all" in condition) {
+    return condition.all.flatMap(getQuestionIds)
+  }
+  if ("any" in condition) {
+    return condition.any.flatMap(getQuestionIds)
+  }
+  return "not" in condition ? getQuestionIds(condition.not) : [condition.question]
+}
+
+/** Every question that can be reached from the start without passing through `skippedId`. */
+function findReachable(content: ContentSetSchema, skippedId?: string): Set<string> {
+  const byId = new Map(content.questions.map(q => [q.id, q]))
+  const reachable = new Set<string>()
+  const queue = [content.startQuestionId]
+  while (queue.length > 0) {
+    const id = queue.pop()
+    if (id === undefined || id === skippedId || reachable.has(id)) {
+      continue
+    }
+    reachable.add(id)
+    byId.get(id)?.next.forEach(r => queue.push(r.goto))
+  }
+  return reachable
+}
+
 function checkComparisons(
   condition: ConditionSchema,
   where: string,
@@ -158,16 +184,7 @@ function checkContent(content: ContentSetSchema): string[] {
     })
   })
 
-  const reachable = new Set<string>()
-  const queue = [content.startQuestionId]
-  while (queue.length > 0) {
-    const id = queue.pop()
-    if (id === undefined || id === "end" || reachable.has(id)) {
-      continue
-    }
-    reachable.add(id)
-    questions.get(id)?.question.next.forEach(r => queue.push(r.goto))
-  }
+  const reachable = findReachable(content)
   content.questions.filter(q => !reachable.has(q.id)).forEach(q =>
     errors.push(`${name}: question "${q.id}" can't be reached`))
 
@@ -180,6 +197,23 @@ function checkContent(content: ContentSetSchema): string[] {
       errors.push(`${where}: matches before any question is answered`)
     }
   })
+
+  const { screeningEndsAt } = content
+  if (screeningEndsAt !== undefined) {
+    const lastScreeningIndex = questions.get(screeningEndsAt)?.index
+    if (lastScreeningIndex === undefined) {
+      errors.push(`${name}: last screening question "${screeningEndsAt}" doesn't exist`)
+    }
+    else {
+      if (findReachable(content, screeningEndsAt).has("end")) {
+        errors.push(`${name}: a path skips the last screening question "${screeningEndsAt}"`)
+      }
+      content.redFlags
+        .filter(f => f.referral.urgency === "emergency")
+        .filter(f => getQuestionIds(f.when).some(id => (questions.get(id)?.index ?? 0) > lastScreeningIndex))
+        .forEach(f => errors.push(`${name}: emergency red flag "${f.id}" is asked about after screening ends`))
+    }
+  }
 
   const moduleIds = content.modules.map(m => m.id)
   findDuplicates(moduleIds).forEach(id => errors.push(`${name}: duplicate module id "${id}"`))
@@ -194,6 +228,18 @@ function checkContent(content: ContentSetSchema): string[] {
     rule.modules.filter(id => !moduleIds.includes(id)).forEach(id =>
       errors.push(`${where}: unknown module "${id}"`))
   })
+
+  const messages = content.messages ?? []
+  findDuplicates(messages.map(m => m.id)).forEach(id => errors.push(`${name}: duplicate message id "${id}"`))
+  messages.forEach((message) => {
+    if (message.when !== undefined) {
+      checkComparisons(message.when, `${name}, message "${message.id}"`, questions, lastIndex, errors)
+    }
+  })
+
+  const usedModules = new Set(content.moduleRules.flatMap(r => r.modules))
+  moduleIds.filter(id => !usedModules.has(id)).forEach(id =>
+    errors.push(`${name}: module "${id}" is never recommended`))
 
   return errors
 }

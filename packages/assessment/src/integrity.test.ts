@@ -17,7 +17,7 @@ function base(): ContentSetSchema {
 function minimal(overrides: Partial<ContentSetSchema> = {}): ContentSetSchema {
   return {
     id: "test",
-    region: "lower_back",
+    regions: ["lower_back"],
     version: 1,
     status: "draft",
     minAppVersion: "1.0.0",
@@ -54,6 +54,44 @@ describe("registered content", () => {
 })
 
 describe("checkContent", () => {
+  it("rejects a path that skips the last screening question", () => {
+    const errors = checkContent(minimal({
+      questions: [
+        {
+          id: "a",
+          type: "yes_no",
+          prompt: "A?",
+          next: [{ when: { question: "a", op: "eq", value: true }, goto: "b" }, { goto: "end" }],
+        },
+        { id: "b", type: "pain_scale", prompt: "B?", next: [{ goto: "end" }] },
+      ],
+      screeningEndsAt: "b",
+    }))
+    expect(errors).toEqual([`test v1: a path skips the last screening question "b"`])
+  })
+
+  it("rejects an emergency red flag asked about after screening", () => {
+    const errors = checkContent(minimal({
+      screeningEndsAt: "a",
+      redFlags: [{
+        id: "late",
+        when: { question: "b", op: "gte", value: 9 },
+        referral: { title: "T", message: "M", urgency: "emergency" },
+      }],
+    }))
+    expect(errors).toEqual([`test v1: emergency red flag "late" is asked about after screening ends`])
+  })
+
+  it("rejects a module that no rule recommends", () => {
+    const errors = checkContent(minimal({
+      modules: [
+        { id: "m", kind: "education", title: "M" },
+        { id: "unused", kind: "education", title: "U" },
+      ],
+    }))
+    expect(errors).toEqual([`test v1: module "unused" is never recommended`])
+  })
+
   it("accepts minimal content", () => {
     expect(checkContent(minimal())).toEqual([])
   })

@@ -3,8 +3,10 @@ import type {
   AnswerValue,
   ConditionSchema,
   ContentSetSchema,
+  MessageSchema,
   QuestionSchema,
   RedFlagSchema,
+  UrgencySchema,
 } from "#src/content-schema"
 
 type NextStep =
@@ -26,6 +28,8 @@ type Walk = {
   active: Record<string, AnswerValue>
   current: QuestionSchema | undefined
 }
+
+const urgencyOrder: Record<UrgencySchema, number> = { emergency: 0, same_day: 1, see_doctor: 2 }
 
 const questionIndex = new WeakMap<ContentSetSchema, Map<string, QuestionSchema>>()
 const longestPathCache = new WeakMap<ContentSetSchema, Map<string, number>>()
@@ -103,8 +107,12 @@ function walk(content: ContentSetSchema, answers: Answers): Walk {
 }
 
 function findRedFlag(content: ContentSetSchema, answers: Answers): RedFlagSchema | undefined {
-  const matches = content.redFlags.filter(f => evaluateCondition(f.when, answers))
-  return matches.find(f => f.referral.urgency === "emergency") ?? matches[0]
+  const isScreened = content.screeningEndsAt === undefined || Object.hasOwn(answers, content.screeningEndsAt)
+  return content.redFlags
+    .filter(f => isScreened || f.referral.urgency === "emergency")
+    .filter(f => evaluateCondition(f.when, answers))
+    .reduce<RedFlagSchema | undefined>((top, f) =>
+      top === undefined || urgencyOrder[f.referral.urgency] < urgencyOrder[top.referral.urgency] ? f : top, undefined)
 }
 
 function getNextStep(content: ContentSetSchema, answers: Answers): NextStep {
@@ -207,10 +215,16 @@ function buildResult(content: ContentSetSchema, answers: Answers): string[] {
   return [...moduleIds]
 }
 
+function getMessages(content: ContentSetSchema, answers: Answers): MessageSchema[] {
+  const { active } = walk(content, answers)
+  return (content.messages ?? []).filter(m => m.when === undefined || evaluateCondition(m.when, active))
+}
+
 export {
   buildResult,
   evaluateCondition,
   getActivePath,
+  getMessages,
   getNextStep,
   getProgress,
   getQuestion,

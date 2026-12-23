@@ -1,4 +1,10 @@
-import type { Answers, AnswerValue, ContentSetSchema, QuestionSchema } from "@sneeva/assessment/content-schema"
+import type {
+  Answers,
+  AnswerValue,
+  ContentSetSchema,
+  QuestionSchema,
+  UrgencySchema,
+} from "@sneeva/assessment/content-schema"
 import type { Progress } from "@sneeva/assessment/engine"
 import type { RegionSchema } from "@sneeva/validators/assessment"
 
@@ -20,7 +26,7 @@ type OptionView = {
 type ReferralView = {
   title: string
   message: string
-  urgency: "emergency" | "see_doctor"
+  urgency: UrgencySchema
 }
 
 type StepView =

@@ -9,16 +9,24 @@ type ChoiceQuestion = Extract<Question, { options: unknown }>
 type Referral = Extract<Step, { kind: "red_flag" }>["referral"]
 type AssessmentListItem = RouterOutputs["assessment"]["list"][number]
 type AssessmentResult = RouterOutputs["assessment"]["result"]
+type CompletedResult = Extract<AssessmentResult, { status: "completed" }>
+type AssessmentModule = CompletedResult["modules"][number]
+type ResultMessage = CompletedResult["messages"][number]
+type SafetyNet = NonNullable<CompletedResult["safetyNet"]>
 type Answer = AnswerValueSchema
 
 export type {
   Answer,
   AssessmentListItem,
+  AssessmentModule,
   AssessmentResult,
   AssessmentView,
   ChoiceQuestion,
+  CompletedResult,
   Question,
   QuestionStep,
   Referral,
+  ResultMessage,
+  SafetyNet,
   Step,
 }

@@ -1,13 +1,20 @@
-import type { AssessmentResult, Referral } from "@/features/assessment/types"
+import type {
+  AssessmentModule,
+  CompletedResult,
+  Referral,
+  ResultMessage,
+  SafetyNet,
+} from "@/features/assessment/types"
 
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { Fragment, useEffect } from "react"
+import { Fragment, useCallback } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { router, Stack, useLocalSearchParams } from "expo-router"
-import { BackHandler, Linking, ScrollView, View } from "react-native"
+import { Link, router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router"
+import { BackHandler, Linking, Pressable, ScrollView, View } from "react-native"
 
 import {
   IconAlertTriangle,
+  IconChevronRight,
   IconPhone,
   IconStethoscope,
 } from "@tabler/icons-react-native"
@@ -19,6 +26,7 @@ import { ListRow, ListSection } from "@/components/ui/list"
 
 import { useTRPC } from "@/lib/trpc"
 import { getErrorCode } from "@/lib/api-error"
+import { BulletItem } from "@/features/assessment/components/bullet-item"
 import { HeaderBackButton } from "@/features/assessment/components/header-back-button"
 import { ErrorState, LoadingState } from "@/features/assessment/components/load-state"
 
@@ -26,14 +34,15 @@ function goHome() {
   router.dismissTo("/")
 }
 
+// Only while focused: a module opened from here must go back to the result.
 function useBackGoesHome() {
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       goHome()
       return true
     })
     return () => subscription.remove()
-  }, [])
+  }, []))
 }
 
 function RedFlagResult({ redFlag }: { redFlag: Referral }) {
@@ -87,11 +96,104 @@ function RedFlagResult({ redFlag }: { redFlag: Referral }) {
   )
 }
 
-type CompletedResult = Extract<AssessmentResult, { status: "completed" }>
+function SectionHeading({ title }: { title: string }) {
+  return (
+    <Text role="heading" className="px-1 text-sm font-medium text-muted-foreground">
+      {title}
+    </Text>
+  )
+}
 
-function SummaryResult({ result }: { result: CompletedResult }) {
+function MessageSection({ title, messages }: { title: string, messages: ResultMessage[] }) {
+  if (messages.length === 0) {
+    return null
+  }
+  return (
+    <View className="gap-2">
+      <SectionHeading title={title} />
+      <ListSection>
+        {messages.map(message => (
+          <ListRow key={message.id} className="gap-1">
+            <Text className="font-medium">{message.title}</Text>
+            <Text className="text-sm text-muted-foreground">{message.text}</Text>
+          </ListRow>
+        ))}
+      </ListSection>
+    </View>
+  )
+}
+
+function ModuleRow({ assessmentId, module }: { assessmentId: string, module: AssessmentModule }) {
+  if (module.body === null) {
+    return (
+      <ListRow>
+        <Text className="font-medium">{module.title}</Text>
+      </ListRow>
+    )
+  }
+  return (
+    <Link
+      href={{
+        pathname: "/assessment/[id]/module/[slug]",
+        params: { id: assessmentId, slug: module.id },
+      }}
+      asChild
+    >
+      <Pressable
+        role="button"
+        aria-label={module.title}
+        className="-ml-4 min-h-11 flex-row items-center gap-3 bg-card px-4 py-3 active:bg-muted"
+      >
+        <Text className="flex-1 font-medium">{module.title}</Text>
+        <Icon as={IconChevronRight} size={18} className="text-muted-foreground" />
+      </Pressable>
+    </Link>
+  )
+}
+
+function ModuleSection({
+  title,
+  assessmentId,
+  modules,
+}: { title: string, assessmentId: string, modules: AssessmentModule[] }) {
+  if (modules.length === 0) {
+    return null
+  }
+  return (
+    <View className="gap-2">
+      <SectionHeading title={title} />
+      <ListSection>
+        {modules.map(module => <ModuleRow key={module.id} assessmentId={assessmentId} module={module} />)}
+      </ListSection>
+    </View>
+  )
+}
+
+function SafetyNetSection({ safetyNet }: { safetyNet: SafetyNet }) {
+  const groups = [
+    { title: "Call 911 or go to an emergency department", items: safetyNet.emergency },
+    { title: "Get seen the same day", items: safetyNet.sameDay },
+  ]
+  return (
+    <View className="gap-2">
+      <SectionHeading title="Get help if any of these start" />
+      <ListSection>
+        {groups.map(({ title, items }, index) => (
+          <ListRow key={title} className="gap-2">
+            <Text className={index === 0 ? "font-medium text-destructive" : "font-medium"}>{title}</Text>
+            {items.map(item => <BulletItem key={item}>{item}</BulletItem>)}
+          </ListRow>
+        ))}
+      </ListSection>
+    </View>
+  )
+}
+
+function SummaryResult({ id, result }: { id: string, result: CompletedResult }) {
   const insets = useSafeAreaInsets()
-  const { summary, modules } = result
+  const { summary, modules, messages, safetyNet } = result
+  const followUps = messages.filter(m => m.kind === "follow_up")
+  const insights = messages.filter(m => m.kind === "insight")
   useBackGoesHome()
 
   return (
@@ -121,28 +223,21 @@ function SummaryResult({ result }: { result: CompletedResult }) {
             Based on your answers, these modules are a good place to start.
           </Text>
         </View>
+        <MessageSection title="Worth following up" messages={followUps} />
+        <ModuleSection
+          title="Recommended exercises"
+          assessmentId={id}
+          modules={modules.filter(m => m.kind === "exercise")}
+        />
+        <ModuleSection
+          title="Good to know"
+          assessmentId={id}
+          modules={modules.filter(m => m.kind === "education")}
+        />
+        <MessageSection title="What your answers suggest" messages={insights} />
+        {safetyNet !== null ? <SafetyNetSection safetyNet={safetyNet} /> : null}
         <View className="gap-2">
-          <Text
-            role="heading"
-            className="px-1 text-sm font-medium text-muted-foreground"
-          >
-            Recommended modules
-          </Text>
-          <ListSection>
-            {modules.map(module => (
-              <ListRow key={module.id} className="gap-0.5">
-                <Text className="font-medium">{module.title}</Text>
-                <Text className="text-sm text-muted-foreground">
-                  {module.kind === "exercise" ? "Exercise" : "Education"}
-                </Text>
-              </ListRow>
-            ))}
-          </ListSection>
-        </View>
-        <View className="gap-2">
-          <Text role="heading" className="px-1 text-sm font-medium text-muted-foreground">
-            Your answers
-          </Text>
+          <SectionHeading title="Your answers" />
           <ListSection>
             {summary.map(item => (
               <ListRow key={item.id} className="gap-0.5">
@@ -221,7 +316,7 @@ export default function AssessmentResultScreen() {
   }
 
   if (result.data.status === "completed") {
-    return <SummaryResult result={result.data} />
+    return <SummaryResult id={id} result={result.data} />
   }
 
   return (
